@@ -734,7 +734,7 @@
         </div>
         <div class="header-actions">
           <button type="button" onclick="toggleSettingsPanel()">⚙️ 接続設定</button>
-          <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
+          <button id="btnReload" class="primary" onclick="()">🔄 最新データ読込</button>
         </div>
       </header>
 
@@ -1202,15 +1202,25 @@
       }
     }
 
-    async function apiGet(action = 'dashboard') {
-      const { url, token } = getConfig();
-      const sep = url.includes('?') ? '&' : '?';
-      const endpoint = `${url}${sep}action=${encodeURIComponent(action)}&token=${encodeURIComponent(token)}`;
-      const res = await fetch(endpoint);
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'GET通信エラー');
-      return data;
-    }
+async function apiGet(action = 'dashboard') {
+  const { url, token } = getConfig();
+  const sep = url.includes('?') ? '&' : '?';
+  const endpoint = `${url}${sep}action=${encodeURIComponent(action)}&token=${encodeURIComponent(token)}`;
+  const res = await fetch(endpoint);
+  const text = await res.text();
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (_) {
+    throw new Error(`JSONではない応答が返りました（HTTP ${res.status}）: ${text.slice(0, 120)}`);
+  }
+
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || `GET通信エラー（HTTP ${res.status}）`);
+  }
+  return data;
+}
 
     async function apiPost(payload) {
       const { url, token } = getConfig();
