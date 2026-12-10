@@ -37,14 +37,14 @@
       padding: 0 16px 64px;
     }
 
-    /* 画像指定の上部エリアを画面上部に固定 */
+    /* 固定エリア（ヘッダー＋タブ＋折りたたみ絞り込み） */
     .sticky-top {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 19, 26, 0.95);
+      background: rgba(15, 19, 26, 0.96);
       backdrop-filter: blur(8px);
-      padding: 14px 0 10px;
+      padding: 12px 0 10px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -54,8 +54,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .brand {
@@ -65,20 +65,20 @@
     }
 
     .brand-badge {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, #dc2626, #7f1d1d);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
     }
 
     h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: 0.02em;
     }
 
@@ -219,15 +219,15 @@
     .tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
       min-width: 180px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      padding: 9px 12px;
+      font-size: 0.88rem;
       background: var(--surface);
     }
 
@@ -239,6 +239,48 @@
 
     .hidden {
       display: none !important;
+    }
+
+    .filter-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter-toggle-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-toggle-btn {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      background: var(--surface);
+    }
+
+    .filter-toggle-btn.open {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.14);
+      color: #dbeafe;
+    }
+
+    .active-filter-chip {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .filter-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
     }
 
     .toolbar {
@@ -285,7 +327,7 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       margin-bottom: 12px;
-      scroll-margin-top: 210px;
+      scroll-margin-top: 175px;
     }
 
     .comment-meta {
@@ -471,7 +513,7 @@
 </head>
 <body>
   <div class="container">
-    <!-- 固定エリア（ヘッダー＋タブ＋絞り込みバー） -->
+    <!-- 固定エリア（ヘッダー＋タブ＋折りたたみ絞り込み） -->
     <div class="sticky-top">
       <header>
         <div class="brand">
@@ -493,29 +535,42 @@
         <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
       </div>
 
-      <div id="replyFilterBar" class="toolbar">
-        <div class="filter-group">
-          <div style="min-width: 185px;">
-            <label for="sourceFilter">種別で絞り込み</label>
-            <select id="sourceFilter" onchange="onSourceFilterChange()">
-              <option value="">すべて（通常・Shorts・投稿）</option>
-              <option value="video">🎬 通常動画コメントのみ</option>
-              <option value="short">📱 Shortsコメントのみ</option>
-              <option value="post">📣 投稿コメントのみ</option>
-            </select>
+      <div id="replyFilterBar">
+        <div class="filter-toggle-row">
+          <div class="filter-toggle-left">
+            <button id="btnToggleFilters" type="button" class="filter-toggle-btn" onclick="toggleFilterDrawer()">
+              🎛️ 絞り込み条件 ▾
+            </button>
+            <span id="activeFilterSummary" class="active-filter-chip">未返信のみ</span>
           </div>
-          <div id="videoFilterWrap" style="flex: 1; min-width: 200px;">
-            <label for="videoFilter">対象動画で絞り込み</label>
-            <select id="videoFilter" onchange="renderComments()">
-              <option value="">すべての最新動画</option>
-            </select>
-          </div>
-          <label class="checkbox-pill" title="自分が返信済みのコメントを隠します">
-            <input id="unrepliedOnly" type="checkbox" checked onchange="renderComments()" />
-            <span>未返信のみ表示</span>
-          </label>
+          <div class="sub" id="commentCountLabel">表示 0件 / 全 0件</div>
         </div>
-        <div class="sub" id="commentCountLabel">表示 0件 / 全 0件</div>
+
+        <div id="filterDrawer" class="filter-drawer hidden">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div style="min-width: 185px;">
+                <label for="sourceFilter">種別で絞り込み</label>
+                <select id="sourceFilter" onchange="onSourceFilterChange()">
+                  <option value="">すべて（通常・Shorts・投稿）</option>
+                  <option value="video">🎬 通常動画コメントのみ</option>
+                  <option value="short">📱 Shortsコメントのみ</option>
+                  <option value="post">📣 投稿コメントのみ</option>
+                </select>
+              </div>
+              <div id="videoFilterWrap" style="flex: 1; min-width: 200px;">
+                <label for="videoFilter">対象動画で絞り込み</label>
+                <select id="videoFilter" onchange="renderComments()">
+                  <option value="">すべての最新動画</option>
+                </select>
+              </div>
+              <label class="checkbox-pill" title="自分が返信済みのコメントを隠します">
+                <input id="unrepliedOnly" type="checkbox" checked onchange="renderComments()" />
+                <span>未返信のみ表示</span>
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -674,7 +729,8 @@
       videos: [],
       comments: [],
       schedules: [],
-      replyStates: {}
+      replyStates: {},
+      filterDrawerOpen: false
     };
 
     function showToast(msg, isError = false) {
@@ -688,6 +744,37 @@
 
     function toggleSettingsPanel() {
       document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
+    function toggleFilterDrawer() {
+      state.filterDrawerOpen = !state.filterDrawerOpen;
+      const drawer = document.getElementById('filterDrawer');
+      const btn = document.getElementById('btnToggleFilters');
+      drawer.classList.toggle('hidden', !state.filterDrawerOpen);
+      btn.classList.toggle('open', state.filterDrawerOpen);
+      btn.textContent = state.filterDrawerOpen ? '🎛️ 絞り込み条件 ▴' : '🎛️ 絞り込み条件 ▾';
+    }
+
+    function updateFilterSummary() {
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
+      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
+
+      const parts = [];
+      if (sourceFilter === 'video') parts.push('🎬 通常動画');
+      else if (sourceFilter === 'short') parts.push('📱 Shorts');
+      else if (sourceFilter === 'post') parts.push('📣 投稿');
+
+      if (filterVideoId) {
+        const v = state.videos.find(item => item.videoId === filterVideoId);
+        const shortTitle = v?.title ? (v.title.length > 16 ? v.title.slice(0, 16) + '…' : v.title) : filterVideoId;
+        parts.push(`動画: ${shortTitle}`);
+      }
+
+      if (unrepliedOnly) parts.push('未返信のみ');
+      else parts.push('すべて表示');
+
+      document.getElementById('activeFilterSummary').textContent = parts.join(' / ');
     }
 
     function getConfig() {
@@ -877,6 +964,8 @@
     }
 
     function renderComments() {
+      updateFilterSummary();
+
       const sourceFilter = document.getElementById('sourceFilter').value;
       const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
       const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
@@ -1223,6 +1312,7 @@
     }
 
     loadSettings();
+    updateFilterSummary();
     const nowPlus1h = new Date(Date.now() + 60 * 60 * 1000);
     nowPlus1h.setMinutes(nowPlus1h.getMinutes() - nowPlus1h.getTimezoneOffset());
     document.getElementById('fcScheduledAt').value = nowPlus1h.toISOString().slice(0, 16);
