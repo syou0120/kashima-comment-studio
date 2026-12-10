@@ -659,12 +659,6 @@
       }
     }
 
-    function getFormatLabel(fmt) {
-      if (fmt === 'short') return '📱 Shorts';
-      if (fmt === 'post') return '📣 投稿';
-      return '🎬 通常動画';
-    }
-
     function populateVideoSelects() {
       const filterSelect = document.getElementById('videoFilter');
       const currentFilterVal = filterSelect.value;
@@ -731,11 +725,11 @@
     }
 
     function getCommentTargetUrl(comment) {
-      if (comment.targetUrl) return comment.targetUrl;
       if (comment.sourceType === 'post') {
         const chId = state.channel?.channelId || comment.targetId || '';
-        return `https://www.youtube.com/channel/${encodeURIComponent(chId)}/community?lc=${encodeURIComponent(comment.topCommentId || '')}`;
+        return `https://studio.youtube.com/channel/${encodeURIComponent(chId)}/comments`;
       }
+      if (comment.targetUrl) return comment.targetUrl;
       if (comment.videoFormat === 'short') {
         return `https://www.youtube.com/shorts/${encodeURIComponent(comment.targetId || '')}?lc=${encodeURIComponent(comment.topCommentId || '')}`;
       }
@@ -771,6 +765,7 @@
       const list = state.comments.filter(c => {
         if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
         if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
+        if (sourceFilter === 'short' && (c.sourceType !== 'video' || c.videoFormat !== 'short')) return false;
         if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
         if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
         return true;
@@ -805,8 +800,12 @@
           ? `<span class="replied-badge">✓ 返信済み</span>`
           : '';
 
+        const targetLabel = isPost
+          ? 'チャンネル投稿（コミュニティ）'
+          : (c.targetTitle || '動画コメント');
+
         const linkLabel = isPost
-          ? '🔗 投稿ページを開く'
+          ? '🔗 Studioのコメント欄を開く'
           : (isShort ? '🔗 Shortsを開く' : '🔗 動画・コメントを開く');
 
         const repliesHtml = (c.replies && c.replies.length)
@@ -832,7 +831,7 @@
             <div class="comment-meta">
               ${badgeHtml}
               ${repliedBadgeHtml}
-              <span class="video-pill">${escapeHtml(c.targetTitle)}</span>
+              <span class="video-pill">${escapeHtml(targetLabel)}</span>
               <a class="yt-link" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
               <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
               <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
