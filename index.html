@@ -19,6 +19,7 @@
       --warn: #f59e0b;
       --err: #ef4444;
       --blue: #3b82f6;
+      --purple: #a855f7;
       --radius: 12px;
     }
 
@@ -191,9 +192,16 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      align-items: center;
+      align-items: end;
       justify-content: space-between;
       margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
     }
 
     .comment-item {
@@ -212,6 +220,25 @@
       font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 6px;
+    }
+
+    .source-badge {
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .src-post {
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .src-video {
+      background: rgba(59, 130, 246, 0.2);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.45);
     }
 
     .video-pill {
@@ -340,13 +367,12 @@
         <div class="brand-badge">鹿</div>
         <div>
           <h1>鹿Syouチャンネル コメント管理</h1>
-          <div class="sub" id="channelInfo">未接続（右の「読み込み」を押してください）</div>
+          <div class="sub" id="channelInfo">未接続（右の「最新データ読込」を押してください）</div>
         </div>
       </div>
       <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
     </header>
 
-    <!-- 接続設定 -->
     <section class="card">
       <div class="conn-grid">
         <div>
@@ -360,31 +386,38 @@
         <button onclick="saveSettings()">💾 設定保存</button>
       </div>
       <div class="note-hint">
-        ※ GAS Webアプリは CORS 制限回避のため <code>text/plain</code> 経由で POST 送信します。
+        ※ 動画コメントとチャンネル「投稿」コメントの両方を取得して、3パターンAI返信に対応しています。
       </div>
     </section>
 
-    <!-- メインタブ -->
     <div class="tabs">
       <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 コメント返信（AI 3案）</button>
       <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
     </div>
 
-    <!-- タブ①：コメント返信 -->
     <section id="panelReplies">
       <div class="toolbar">
-        <div style="flex: 1; min-width: 220px;">
-          <label for="videoFilter">対象動画で絞り込み</label>
-          <select id="videoFilter" onchange="renderComments()">
-            <option value="">すべての最新動画</option>
-          </select>
+        <div class="filter-group">
+          <div style="min-width: 170px;">
+            <label for="sourceFilter">種別で絞り込み</label>
+            <select id="sourceFilter" onchange="renderComments()">
+              <option value="">すべて（動画＋投稿）</option>
+              <option value="post">📣 投稿コメントのみ</option>
+              <option value="video">🎬 動画コメントのみ</option>
+            </select>
+          </div>
+          <div style="flex: 1; min-width: 210px;">
+            <label for="videoFilter">対象動画で絞り込み</label>
+            <select id="videoFilter" onchange="renderComments()">
+              <option value="">すべての最新動画</option>
+            </select>
+          </div>
         </div>
         <div class="sub" id="commentCountLabel">コメント 0件</div>
       </div>
       <div id="commentsList"></div>
     </section>
 
-    <!-- タブ②：最初のコメント予約 -->
     <section id="panelFirstComment" class="hidden">
       <div class="card">
         <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
@@ -441,7 +474,6 @@
       videos: [],
       comments: [],
       schedules: [],
-      // commentId -> { drafts: { passionate, positive, cool }, selectedPersona: 'passionate'|'positive'|'cool', text: '', generating: false, posting: false }
       replyStates: {}
     };
 
@@ -502,7 +534,6 @@
 
     async function apiPost(payload) {
       const { url, token } = getConfig();
-      // text/plain を使うことで GAS Webアプリへの CORS プリフライト問題を回避
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -574,21 +605,32 @@
     }
 
     function renderComments() {
+      const sourceFilter = document.getElementById('sourceFilter').value;
       const filterVideoId = document.getElementById('videoFilter').value;
-      const list = filterVideoId
-        ? state.comments.filter(c => c.videoId === filterVideoId)
-        : state.comments;
+
+      const list = state.comments.filter(c => {
+        if (sourceFilter && c.sourceType !== sourceFilter) return false;
+        if (filterVideoId) {
+          if (c.sourceType !== 'video' || c.targetId !== filterVideoId) return false;
+        }
+        return true;
+      });
 
       document.getElementById('commentCountLabel').textContent = `コメント ${list.length}件`;
       const container = document.getElementById('commentsList');
 
       if (!list.length) {
-        container.innerHTML = '<div class="card sub">表示できるコメントがありません。「🔄 最新データ読込」を押してみてください。</div>';
+        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。「🔄 最新データ読込」を押してみてください。</div>';
         return;
       }
 
       container.innerHTML = list.map(c => {
         const rs = ensureReplyState(c.topCommentId);
+        const isPost = c.sourceType === 'post';
+        const badgeHtml = isPost
+          ? `<span class="source-badge src-post">📣 投稿コメント</span>`
+          : `<span class="source-badge src-video">🎬 動画コメント</span>`;
+
         const repliesHtml = (c.replies && c.replies.length)
           ? `<div class="existing-replies">
                <strong>既存の返信 (${c.replies.length}件):</strong><br/>
@@ -610,7 +652,8 @@
         return `
           <div class="comment-item" id="cbox_${escapeHtml(c.topCommentId)}">
             <div class="comment-meta">
-              <span class="video-pill">${escapeHtml(c.videoTitle)}</span>
+              ${badgeHtml}
+              <span class="video-pill">${escapeHtml(c.targetTitle)}</span>
               <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
               <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
             </div>
@@ -628,7 +671,7 @@
                 oninput="onReplyTextInput('${c.topCommentId}', this.value)">${escapeHtml(rs.text)}</textarea>
               <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:8px;">
                 <button type="button" class="primary"
-                  onclick="submitReply('${c.topCommentId}', '${c.videoId}')"
+                  onclick="submitReply('${c.topCommentId}', '${escapeHtml(c.targetId)}', '${escapeHtml(c.sourceType)}')"
                   ${rs.posting ? 'disabled' : ''}>
                   ${rs.posting ? '送信中...' : '🚀 返信を投稿'}
                 </button>
@@ -664,8 +707,9 @@
         const res = await apiPost({
           action: 'generateReplyDrafts',
           commentText: comment.textOriginal,
-          videoTitle: comment.videoTitle,
-          authorName: comment.authorDisplayName
+          videoTitle: comment.targetTitle,
+          authorName: comment.authorDisplayName,
+          sourceType: comment.sourceType
         });
         rs.drafts = res.drafts || {};
         const p = rs.selectedPersona || 'passionate';
@@ -679,7 +723,7 @@
       }
     }
 
-    async function submitReply(parentId, videoId) {
+    async function submitReply(parentId, targetId, sourceType) {
       const rs = ensureReplyState(parentId);
       const textarea = document.getElementById(`replyText_${parentId}`);
       const replyText = (textarea ? textarea.value : rs.text || '').trim();
@@ -694,7 +738,8 @@
         await apiPost({
           action: 'postReply',
           parentId,
-          videoId,
+          targetId,
+          sourceType,
           replyText,
           persona: rs.selectedPersona || 'manual'
         });
@@ -815,7 +860,6 @@
       }).join('');
     }
 
-    // 初期設定
     loadSettings();
     const nowPlus1h = new Date(Date.now() + 60 * 60 * 1000);
     nowPlus1h.setMinutes(nowPlus1h.getMinutes() - nowPlus1h.getTimezoneOffset());
