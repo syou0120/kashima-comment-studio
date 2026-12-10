@@ -19,7 +19,6 @@
       --warn: #f59e0b;
       --err: #ef4444;
       --blue: #3b82f6;
-      --purple: #a855f7;
       --radius: 12px;
     }
 
@@ -76,6 +75,12 @@
       color: var(--muted);
     }
 
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -117,6 +122,11 @@
       padding: 9px 11px;
       font-size: 0.9rem;
       font-family: inherit;
+    }
+
+    input:disabled, select:disabled, textarea:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     textarea {
@@ -367,13 +377,17 @@
         <div class="brand-badge">鹿</div>
         <div>
           <h1>鹿Syouチャンネル コメント管理</h1>
-          <div class="sub" id="channelInfo">未接続（右の「最新データ読込」を押してください）</div>
+          <div class="sub" id="channelInfo">未接続（「最新データ読込」を押してください）</div>
         </div>
       </div>
-      <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
+      <div class="header-actions">
+        <button type="button" onclick="toggleSettingsPanel()">⚙️ 接続設定</button>
+        <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
+      </div>
     </header>
 
-    <section class="card">
+    <!-- 普段は折りたたむ接続設定 -->
+    <section id="settingsPanel" class="card hidden">
       <div class="conn-grid">
         <div>
           <label for="gasUrl">GAS Webアプリ URL</label>
@@ -386,7 +400,7 @@
         <button onclick="saveSettings()">💾 設定保存</button>
       </div>
       <div class="note-hint">
-        ※ 動画コメントとチャンネル「投稿」コメントの両方を取得して、3パターンAI返信に対応しています。
+        ※ 初期値が組み込まれているため、変更しない場合は普段非表示のままで大丈夫です。
       </div>
     </section>
 
@@ -400,13 +414,13 @@
         <div class="filter-group">
           <div style="min-width: 170px;">
             <label for="sourceFilter">種別で絞り込み</label>
-            <select id="sourceFilter" onchange="renderComments()">
+            <select id="sourceFilter" onchange="onSourceFilterChange()">
               <option value="">すべて（動画＋投稿）</option>
               <option value="post">📣 投稿コメントのみ</option>
               <option value="video">🎬 動画コメントのみ</option>
             </select>
           </div>
-          <div style="flex: 1; min-width: 210px;">
+          <div id="videoFilterWrap" style="flex: 1; min-width: 210px;">
             <label for="videoFilter">対象動画で絞り込み</label>
             <select id="videoFilter" onchange="renderComments()">
               <option value="">すべての最新動画</option>
@@ -422,6 +436,12 @@
       <div class="card">
         <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
         <div class="form-grid">
+          <div class="full">
+            <label for="fcVideoSelect">最新動画一覧から選択（選ぶとURL/IDとタイトルを自動入力）</label>
+            <select id="fcVideoSelect" onchange="onSelectVideoForSchedule()">
+              <option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>
+            </select>
+          </div>
           <div>
             <label for="fcVideoInput">動画URL または 動画ID（必須）</label>
             <input id="fcVideoInput" type="text" placeholder="例: https://youtu.be/xxxx または 11桁のID" />
@@ -467,6 +487,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec';
+    const DEFAULT_ADMIN_TOKEN = '51312113Syou';
     const STORAGE_KEY = 'syou_yt_admin_config_v1';
 
     let state = {
@@ -486,9 +508,13 @@
       showToast._timer = setTimeout(() => el.classList.remove('show'), 3600);
     }
 
+    function toggleSettingsPanel() {
+      document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
     function getConfig() {
-      const url = document.getElementById('gasUrl').value.trim();
-      const token = document.getElementById('adminToken').value.trim();
+      const url = (document.getElementById('gasUrl').value || DEFAULT_GAS_URL).trim();
+      const token = (document.getElementById('adminToken').value || DEFAULT_ADMIN_TOKEN).trim();
       if (!url) throw new Error('GAS Webアプリ URL を入力してください。');
       if (!token) throw new Error('合言葉（ADMIN_TOKEN）を入力してください。');
       return { url, token };
@@ -499,12 +525,15 @@
         const cfg = getConfig();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
         showToast('接続設定を保存しました');
+        document.getElementById('settingsPanel').classList.add('hidden');
       } catch (e) {
         showToast(e.message, true);
       }
     }
 
     function loadSettings() {
+      document.getElementById('gasUrl').value = DEFAULT_GAS_URL;
+      document.getElementById('adminToken').value = DEFAULT_ADMIN_TOKEN;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
@@ -557,8 +586,8 @@
         document.getElementById('channelInfo').textContent =
           `接続中: ${state.channel?.title || ''} (${state.channel?.channelId || ''})`;
 
-        populateVideoFilter();
-        renderComments();
+        populateVideoSelects();
+        onSourceFilterChange();
         renderSchedules();
         showToast(`読み込み完了（コメント ${state.comments.length}件 / 予約 ${state.schedules.length}件）`);
       } catch (e) {
@@ -568,19 +597,60 @@
       }
     }
 
-    function populateVideoFilter() {
-      const select = document.getElementById('videoFilter');
-      const currentVal = select.value;
-      select.innerHTML = '<option value="">すべての最新動画</option>';
+    function populateVideoSelects() {
+      // コメント絞り込み用
+      const filterSelect = document.getElementById('videoFilter');
+      const currentFilterVal = filterSelect.value;
+      filterSelect.innerHTML = '<option value="">すべての最新動画</option>';
+
+      // 最初のコメント予約用
+      const scheduleSelect = document.getElementById('fcVideoSelect');
+      const currentScheduleVal = scheduleSelect.value;
+      scheduleSelect.innerHTML = '<option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>';
+
       state.videos.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.videoId;
-        opt.textContent = v.title;
-        select.appendChild(opt);
+        const opt1 = document.createElement('option');
+        opt1.value = v.videoId;
+        opt1.textContent = v.title;
+        filterSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = v.videoId;
+        opt2.textContent = `${v.title} (${v.videoId})`;
+        scheduleSelect.appendChild(opt2);
       });
-      if ([...select.options].some(o => o.value === currentVal)) {
-        select.value = currentVal;
+
+      if ([...filterSelect.options].some(o => o.value === currentFilterVal)) {
+        filterSelect.value = currentFilterVal;
       }
+      if ([...scheduleSelect.options].some(o => o.value === currentScheduleVal)) {
+        scheduleSelect.value = currentScheduleVal;
+      }
+    }
+
+    function onSelectVideoForSchedule() {
+      const videoId = document.getElementById('fcVideoSelect').value;
+      if (!videoId) return;
+      const v = state.videos.find(item => item.videoId === videoId);
+      document.getElementById('fcVideoInput').value = `https://youtu.be/${videoId}`;
+      if (v && v.title) {
+        document.getElementById('fcVideoTitle').value = v.title;
+      }
+    }
+
+    function onSourceFilterChange() {
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      const videoFilterWrap = document.getElementById('videoFilterWrap');
+      const videoFilter = document.getElementById('videoFilter');
+
+      if (sourceFilter === 'post') {
+        // 投稿コメントのみ選択時は、動画絞り込みをリセットして隠す
+        videoFilter.value = '';
+        videoFilterWrap.classList.add('hidden');
+      } else {
+        videoFilterWrap.classList.remove('hidden');
+      }
+      renderComments();
     }
 
     function escapeHtml(str) {
@@ -606,7 +676,7 @@
 
     function renderComments() {
       const sourceFilter = document.getElementById('sourceFilter').value;
-      const filterVideoId = document.getElementById('videoFilter').value;
+      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
 
       const list = state.comments.filter(c => {
         if (sourceFilter && c.sourceType !== sourceFilter) return false;
