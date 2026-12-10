@@ -175,6 +175,25 @@
       background: var(--accent-hover);
     }
 
+    .yt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .yt-link:hover {
+      background: rgba(59, 130, 246, 0.24);
+      color: #dbeafe;
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
@@ -272,6 +291,12 @@
       background: rgba(59, 130, 246, 0.2);
       color: #bfdbfe;
       border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .src-short {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fecdd3;
+      border: 1px solid rgba(244, 63, 94, 0.45);
     }
 
     .replied-badge {
@@ -444,11 +469,12 @@
     <section id="panelReplies">
       <div class="toolbar">
         <div class="filter-group">
-          <div style="min-width: 165px;">
+          <div style="min-width: 185px;">
             <label for="sourceFilter">種別で絞り込み</label>
             <select id="sourceFilter" onchange="onSourceFilterChange()">
-              <option value="">すべて（動画＋投稿）</option>
-              <option value="video">🎬 動画コメントのみ</option>
+              <option value="">すべて（通常・Shorts・投稿）</option>
+              <option value="video">🎬 通常動画コメントのみ</option>
+              <option value="short">📱 Shortsコメントのみ</option>
               <option value="post">📣 投稿コメントのみ</option>
             </select>
           </div>
@@ -633,6 +659,12 @@
       }
     }
 
+    function getFormatLabel(fmt) {
+      if (fmt === 'short') return '📱 Shorts';
+      if (fmt === 'post') return '📣 投稿';
+      return '🎬 通常動画';
+    }
+
     function populateVideoSelects() {
       const filterSelect = document.getElementById('videoFilter');
       const currentFilterVal = filterSelect.value;
@@ -643,14 +675,16 @@
       scheduleSelect.innerHTML = '<option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>';
 
       state.videos.forEach(v => {
+        const tag = v.videoFormat === 'short' ? '[Shorts]' : '[通常]';
+
         const opt1 = document.createElement('option');
         opt1.value = v.videoId;
-        opt1.textContent = v.title;
+        opt1.textContent = `${tag} ${v.title}`;
         filterSelect.appendChild(opt1);
 
         const opt2 = document.createElement('option');
         opt2.value = v.videoId;
-        opt2.textContent = `${v.title} (${v.videoId})`;
+        opt2.textContent = `${tag} ${v.title} (${v.videoId})`;
         scheduleSelect.appendChild(opt2);
       });
 
@@ -666,7 +700,7 @@
       const videoId = document.getElementById('fcVideoSelect').value;
       if (!videoId) return;
       const v = state.videos.find(item => item.videoId === videoId);
-      document.getElementById('fcVideoInput').value = `https://youtu.be/${videoId}`;
+      document.getElementById('fcVideoInput').value = v?.url || `https://youtu.be/${videoId}`;
       if (v && v.title) {
         document.getElementById('fcVideoTitle').value = v.title;
       }
@@ -696,6 +730,18 @@
       );
     }
 
+    function getCommentTargetUrl(comment) {
+      if (comment.targetUrl) return comment.targetUrl;
+      if (comment.sourceType === 'post') {
+        const chId = state.channel?.channelId || comment.targetId || '';
+        return `https://www.youtube.com/channel/${encodeURIComponent(chId)}/community?lc=${encodeURIComponent(comment.topCommentId || '')}`;
+      }
+      if (comment.videoFormat === 'short') {
+        return `https://www.youtube.com/shorts/${encodeURIComponent(comment.targetId || '')}?lc=${encodeURIComponent(comment.topCommentId || '')}`;
+      }
+      return `https://www.youtube.com/watch?v=${encodeURIComponent(comment.targetId || '')}&lc=${encodeURIComponent(comment.topCommentId || '')}`;
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -723,7 +769,8 @@
       const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
 
       const list = state.comments.filter(c => {
-        if (sourceFilter && c.sourceType !== sourceFilter) return false;
+        if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
+        if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
         if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
         if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
         return true;
@@ -743,15 +790,24 @@
       container.innerHTML = list.map(c => {
         const rs = ensureReplyState(c.topCommentId);
         const isPost = c.sourceType === 'post';
+        const isShort = !isPost && c.videoFormat === 'short';
         const replied = isCommentRepliedByMe(c);
+        const targetUrl = getCommentTargetUrl(c);
 
-        const badgeHtml = isPost
-          ? `<span class="source-badge src-post">📣 投稿コメント</span>`
-          : `<span class="source-badge src-video">🎬 動画コメント</span>`;
+        let badgeHtml = `<span class="source-badge src-video">🎬 通常動画</span>`;
+        if (isPost) {
+          badgeHtml = `<span class="source-badge src-post">📣 投稿コメント</span>`;
+        } else if (isShort) {
+          badgeHtml = `<span class="source-badge src-short">📱 Shorts</span>`;
+        }
 
         const repliedBadgeHtml = replied
           ? `<span class="replied-badge">✓ 返信済み</span>`
           : '';
+
+        const linkLabel = isPost
+          ? '🔗 投稿ページを開く'
+          : (isShort ? '🔗 Shortsを開く' : '🔗 動画・コメントを開く');
 
         const repliesHtml = (c.replies && c.replies.length)
           ? `<div class="existing-replies">
@@ -777,6 +833,7 @@
               ${badgeHtml}
               ${repliedBadgeHtml}
               <span class="video-pill">${escapeHtml(c.targetTitle)}</span>
+              <a class="yt-link" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
               <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
               <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
             </div>
@@ -832,7 +889,8 @@
           commentText: comment.textOriginal,
           videoTitle: comment.targetTitle,
           authorName: comment.authorDisplayName,
-          sourceType: comment.sourceType
+          sourceType: comment.sourceType,
+          videoFormat: comment.videoFormat || 'video'
         });
         rs.drafts = res.drafts || {};
         const p = rs.selectedPersona || 'passionate';
@@ -967,6 +1025,7 @@
         const status = s.status || 'PENDING';
         const schedStr = s.scheduled_at_iso ? new Date(s.scheduled_at_iso).toLocaleString('ja-JP') : '-';
         const canCancel = status === 'PENDING';
+        const watchUrl = s.video_id ? `https://www.youtube.com/watch?v=${encodeURIComponent(s.video_id)}` : '';
         return `
           <div class="schedule-card">
             <div class="comment-meta">
@@ -974,6 +1033,7 @@
               <span>予定: <strong>${escapeHtml(schedStr)}</strong></span>
               <span>動画ID: <code>${escapeHtml(s.video_id)}</code></span>
               ${s.video_title ? `<span class="video-pill">${escapeHtml(s.video_title)}</span>` : ''}
+              ${watchUrl ? `<a class="yt-link" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer">🔗 動画を開く</a>` : ''}
             </div>
             <div class="comment-body" style="margin:6px 0;">${escapeHtml(s.comment_text)}</div>
             ${s.error_message ? `<div style="color:#fca5a5; font-size:0.78rem;">エラー: ${escapeHtml(s.error_message)}</div>` : ''}
