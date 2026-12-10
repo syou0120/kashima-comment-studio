@@ -2482,7 +2482,42 @@
       link.click();
       showToast('9:16 PNG画像を保存しました！');
     }
+function drawSlideBackgroundOnly_(canvas, ctx) {
+      const w = canvas.width;
+      const h = canvas.height;
 
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#240b12');
+      grad.addColorStop(0.55, '#0d1118');
+      grad.addColorStop(1, '#151d2e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow = ctx.createRadialGradient(w * 0.85, h * 0.08, 20, w * 0.85, h * 0.08, w * 0.75);
+      glow.addColorStop(0, 'rgba(220, 38, 38, 0.35)');
+      glow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+    }
+
+    function downloadBackgroundPng() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      drawSlideBackgroundOnly_(canvas, ctx);
+
+      const link = document.createElement('a');
+      link.download = 'kashima_shorts_bg_9x16.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('9:16 背景画像（文字なし）を保存しました！');
+    }
     /* ===== 音声合成・パート分割・GASデフォルト保存・同画面BGM ===== */
     function insertBreakTagIntoNarration(tag) {
       const ta = document.getElementById('shNarrationOut');
