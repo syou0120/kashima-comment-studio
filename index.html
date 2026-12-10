@@ -3,176 +3,180 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>鹿Syouチャンネル｜コメント返信＆初コメ予約管理</title>
+  <title>鹿島Shorts 音声・編集・BGMスタジオ</title>
   <style>
     :root {
       --bg: #0f131a;
-      --surface: #181e29;
-      --surface-2: #202837;
-      --border: #2d3748;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #dc2626;
-      --accent-hover: #b91c1c;
-      --accent-soft: rgba(220, 38, 38, 0.14);
+      --panel: #171c26;
+      --panel-2: #1f2634;
+      --border: #2c3648;
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --accent: #e11d48;
+      --accent-2: #f43f5e;
       --ok: #10b981;
       --warn: #f59e0b;
-      --err: #ef4444;
-      --blue: #3b82f6;
+      --danger: #ef4444;
       --radius: 12px;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      padding: 20px;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.5;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 0 16px 64px;
-    }
-
-    .sticky-top {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(15, 19, 26, 0.96);
-      backdrop-filter: blur(8px);
-      padding: 12px 0 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
     }
 
     header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #1d1420 0%, var(--panel) 65%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
-    .brand {
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .brand-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #dc2626, #7f1d1d);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: 0.02em;
-    }
-
-    .sub {
-      font-size: 0.8rem;
+    header p {
+      margin: 4px 0 0;
       color: var(--muted);
+      font-size: 0.88rem;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
       margin-bottom: 16px;
     }
 
-    .conn-grid {
-      display: grid;
-      grid-template-columns: 1fr 220px auto;
-      gap: 10px;
-      align-items: end;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
     }
 
-    @media (max-width: 720px) {
-      .conn-grid {
-        grid-template-columns: 1fr;
-      }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
     }
 
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     input[type="text"],
     input[type="password"],
-    input[type="datetime-local"],
+    input[type="number"],
     select,
     textarea {
       width: 100%;
-      background: var(--surface-2);
+      padding: 9px 11px;
+      background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       font-family: inherit;
     }
 
-    input:disabled, select:disabled, textarea:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
     textarea {
-      min-height: 76px;
+      min-height: 150px;
       resize: vertical;
+      line-height: 1.6;
     }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row .grow {
+      flex: 1 1 180px;
+    }
+
+    .range-val {
+      font-weight: 700;
+      color: var(--text);
+      margin-left: 6px;
     }
 
     button {
-      background: var(--surface-2);
-      color: var(--text);
+      padding: 9px 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.86rem;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.06s ease, background 0.15s ease, opacity 0.15s ease;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
     }
 
     button:hover:not(:disabled) {
-      border-color: #64748b;
       background: #283244;
     }
 
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
     button:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -183,368 +187,107 @@
     }
 
     button.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: var(--accent-2);
     }
 
     button.ok-btn {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
     }
 
     button.ok-btn:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.25);
     }
 
-    button.danger-btn {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-
-    button.danger-btn:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.28);
-    }
-
-    .yt-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: #93c5fd;
-      text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(147, 197, 253, 0.35);
-      background: rgba(59, 130, 246, 0.12);
-    }
-
-    .yt-link:hover {
-      background: rgba(59, 130, 246, 0.24);
-      color: #dbeafe;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      flex: 1;
-      min-width: 145px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      background: var(--surface);
-    }
-
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #fecaca;
+    button.warn-btn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
     }
 
     .hidden {
       display: none !important;
     }
 
-    .filter-toggle-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .filter-toggle-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .filter-toggle-btn {
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      background: var(--surface);
-    }
-
-    .filter-toggle-btn.open {
-      border-color: var(--blue);
-      background: rgba(59, 130, 246, 0.14);
-      color: #dbeafe;
-    }
-
-    .active-filter-chip {
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .badge {
+      font-size: 0.76rem;
+      padding: 2px 8px;
       border-radius: 999px;
-      padding: 2px 9px;
-    }
-
-    .filter-drawer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: end;
-      justify-content: space-between;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: end;
-      flex: 1;
-    }
-
-    .checkbox-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface-2);
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-      height: 37px;
-    }
-
-    .checkbox-pill input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .batch-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .comment-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      scroll-margin-top: 175px;
-    }
-
-    .comment-item.cat-risk {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.04);
-    }
-
-    .comment-item.cat-hot {
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .comment-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .source-badge, .replied-badge, .regular-badge, .cat-badge {
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .src-post {
-      background: rgba(168, 85, 247, 0.2);
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.45);
-    }
-
-    .src-video {
-      background: rgba(59, 130, 246, 0.2);
-      color: #bfdbfe;
-      border: 1px solid rgba(59, 130, 246, 0.45);
-    }
-
-    .src-short {
-      background: rgba(244, 63, 94, 0.2);
-      color: #fecdd3;
-      border: 1px solid rgba(244, 63, 94, 0.45);
-    }
-
-    .replied-badge {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .regular-badge {
-      background: rgba(250, 204, 21, 0.16);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-    }
-
-    .cat-hot-badge {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.5);
-    }
-
-    .cat-risk-badge {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.55);
-    }
-
-    .cat-normal-badge {
-      background: rgba(148, 163, 184, 0.15);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-    }
-
-    .video-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 9px;
-      color: #cbd5e1;
-      font-size: 0.75rem;
-    }
-
-    .comment-body {
-      white-space: pre-wrap;
-      margin: 6px 0 10px;
-      font-size: 0.94rem;
-    }
-
-    .existing-replies {
-      background: rgba(15, 23, 42, 0.55);
-      border-left: 3px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
       color: var(--muted);
     }
 
-    .draft-box {
-      background: var(--surface-2);
+    .parts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .part-item {
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
+      padding: 12px 14px;
     }
 
-    .persona-tabs {
+    .part-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
     }
 
-    .persona-btn {
-      padding: 6px 10px;
-      font-size: 0.8rem;
+    .part-title {
+      font-weight: 700;
+      font-size: 0.9rem;
     }
 
-    .persona-btn.active {
-      border-color: var(--blue);
-      background: rgba(59, 130, 246, 0.18);
-      color: #dbeafe;
+    .part-text {
+      font-size: 0.88rem;
+      color: #dce3ee;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: rgba(15, 19, 26, 0.55);
+      border-radius: 6px;
     }
 
-    .revise-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
+    audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .prompt-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
       margin-top: 8px;
     }
 
-    .chip-btn {
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      border-radius: 999px;
-      background: var(--surface);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 720px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    .schedule-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .st-PENDING { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .st-SENT { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .st-ERROR { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .st-CANCELLED { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-
     .toast {
       position: fixed;
-      bottom: 20px;
       right: 20px;
+      bottom: 20px;
       max-width: 420px;
+      padding: 12px 16px;
+      border-radius: 10px;
       background: #1e293b;
       border: 1px solid #475569;
       color: #f8fafc;
-      padding: 12px 16px;
-      border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       z-index: 9999;
       opacity: 0;
-      transform: translateY(8px);
-      transition: all 0.2s ease;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
     }
 
@@ -553,1714 +296,639 @@
       transform: translateY(0);
     }
 
-    .note-hint {
-      font-size: 0.76rem;
+    .toast.error {
+      background: #450a0a;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .hint {
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .manual-draft-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .manual-draft-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .report-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-
-    .report-box h3 {
-      margin: 12px 0 6px;
-      font-size: 0.95rem;
-      color: #93c5fd;
-    }
-
-    .report-box h3:first-child {
-      margin-top: 0;
-    }
-
-    .report-box ul {
-      margin: 0;
-      padding-left: 20px;
-    }
-
-    .report-box li {
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-    }
-
-    .shorts-workspace {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .shorts-workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .viewer-sticky {
-      position: sticky;
-      top: 140px;
-    }
-
-    .viewer-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .slide-916 {
-      width: 100%;
-      max-width: 360px;
-      aspect-ratio: 9 / 16;
-      margin: 0 auto;
-      border-radius: 18px;
-      border: 2px solid #dc2626;
-      background:
-        radial-gradient(circle at top right, rgba(220, 38, 38, 0.38), transparent 55%),
-        linear-gradient(170deg, #1a0c10 0%, #0d1118 55%, #121826 100%);
-      padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .slide-top-tag {
-      display: inline-block;
-      align-self: flex-start;
-      background: #dc2626;
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .slide-title {
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1.3;
-      color: #fff;
-      margin: 0 0 6px;
-    }
-
-    .slide-sub {
-      font-size: 0.8rem;
-      color: #fca5a5;
-      font-weight: 700;
-    }
-
-    .rank-row {
-      margin-bottom: 10px;
-    }
-
-    .rank-row-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .rank-bar-bg {
-      height: 14px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .rank-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #ef4444, #f97316);
-      border-radius: 999px;
-    }
-
-    .slide-quote-box {
-      background: rgba(255, 255, 255, 0.06);
-      border-left: 4px solid #ef4444;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      color: #f8fafc;
-    }
-
-    .slide-footer {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 8px;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="sticky-top">
-      <header>
-        <div class="brand">
-          <div class="brand-badge">鹿</div>
-          <div>
-            <h1>鹿Syouチャンネル コメント管理</h1>
-            <div class="sub" id="channelInfo">未接続（「最新データ読込」を押してください）</div>
-          </div>
-        </div>
-        <div class="header-actions">
-          <button type="button" onclick="toggleSettingsPanel()">⚙️ 接続設定</button>
-          <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
-        </div>
-      </header>
-
-      <div class="tabs">
-        <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 コメント返信（AI 3案）</button>
-        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コピペ返信</button>
-        <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 初コメ予約</button>
-        <button id="tabBtnIdeas" class="tab-btn" onclick="switchTab('ideas')">📊 ネタ出し・分析</button>
-        <button id="tabBtnShorts" class="tab-btn" onclick="switchTab('shorts')">🎬 Shorts台本・素材</button>
+    <header>
+      <div>
+        <h1>🎙️ 鹿島Shorts 音声・編集・BGMスタジオ</h1>
+        <p>声色指定・ポーズ/パート分割・MP3出力・GASデフォルト保存・同画面BGMをひとつに集約</p>
       </div>
-
-      <div id="replyFilterBar">
-        <div class="filter-toggle-row">
-          <div class="filter-toggle-left">
-            <button id="btnToggleFilters" type="button" class="filter-toggle-btn" onclick="toggleFilterDrawer()">
-              🎛️ 絞り込み条件 ▾
-            </button>
-            <span id="activeFilterSummary" class="active-filter-chip">未返信のみ</span>
-          </div>
-          <div class="sub" id="commentCountLabel">表示 0件 / 全 0件</div>
-        </div>
-
-        <div id="filterDrawer" class="filter-drawer hidden">
-          <div class="toolbar">
-            <div class="filter-group">
-              <div style="min-width: 180px;">
-                <label for="sourceFilter">種別で絞り込み</label>
-                <select id="sourceFilter" onchange="onSourceFilterChange()">
-                  <option value="">すべて（通常・Shorts・投稿）</option>
-                  <option value="video">🎬 通常動画コメントのみ</option>
-                  <option value="short">📱 Shortsコメントのみ</option>
-                  <option value="post">📣 投稿コメントのみ</option>
-                </select>
-              </div>
-              <div style="min-width: 165px;">
-                <label for="categoryFilter">AI仕分けで絞り込み</label>
-                <select id="categoryFilter" onchange="renderComments()">
-                  <option value="">すべて</option>
-                  <option value="hot">🔥 熱い感想・高優先</option>
-                  <option value="normal">💬 通常</option>
-                  <option value="risk">⚠️ 荒らし・スパム注意</option>
-                </select>
-              </div>
-              <div id="videoFilterWrap" style="flex: 1; min-width: 200px;">
-                <label for="videoFilter">対象動画で絞り込み</label>
-                <select id="videoFilter" onchange="renderComments()">
-                  <option value="">すべての最新動画</option>
-                </select>
-              </div>
-              <label class="checkbox-pill" title="自分が返信済みのコメントを隠します">
-                <input id="unrepliedOnly" type="checkbox" checked onchange="renderComments()" />
-                <span>未返信のみ表示</span>
-              </label>
-              <label class="checkbox-pill" title="2回以上投稿している常連さんだけに絞ります">
-                <input id="regularOnly" type="checkbox" onchange="renderComments()" />
-                <span>⭐ 常連のみ</span>
-              </label>
-            </div>
-          </div>
-        </div>
+      <div class="header-actions">
+        <button id="btnLoadDefaults" type="button" onclick="loadSettingsFromGas(true)">📥 GAS設定を読込</button>
+        <button id="btnSaveDefaults" type="button" class="ok-btn" onclick="saveSettingsToGas()">💾 GASにデフォルト保存</button>
+        <button id="btnResetDefaults" type="button" class="warn-btn" onclick="resetToInitialDefaults()">↺ 初期値に戻す</button>
       </div>
-    </div>
+    </header>
 
-    <section id="settingsPanel" class="card hidden">
-      <div class="conn-grid">
-        <div>
-          <label for="gasUrl">GAS Webアプリ URL</label>
-          <input id="gasUrl" type="text" value="https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec" />
+    <!-- 接続設定 -->
+    <section class="card">
+      <h2>
+        <span>🔌 GAS Webアプリ接続設定</span>
+        <span id="settingsSyncBadge" class="badge">未同期</span>
+      </h2>
+      <div class="row">
+        <div class="field grow">
+          <label for="gasWebAppUrl">GAS Webアプリ URL（.../exec）</label>
+          <input id="gasWebAppUrl" type="text" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
         </div>
-        <div>
-          <label for="adminToken">合言葉（ADMIN_TOKEN）</label>
-          <input id="adminToken" type="password" value="51312113Syou" />
+        <div class="field grow">
+          <label for="gasAdminToken">ADMIN_TOKEN</label>
+          <input id="gasAdminToken" type="password" placeholder="管理トークンを入力" />
         </div>
-        <button onclick="saveSettings()">💾 設定保存</button>
-      </div>
-      <div class="note-hint">
-        ※ 初期値が組み込まれているため、変更しない場合は普段非表示のままで大丈夫です。
-      </div>
-    </section>
-
-    <section id="panelReplies">
-      <div class="batch-bar">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <button id="btnBatchDrafts" type="button" onclick="batchGenerateDrafts()">
-            ⚡ 未返信の上位8件を一括AI下書き生成
-          </button>
-          <button id="btnBatchClassify" type="button" onclick="batchClassifyVisibleComments()">
-            🛡️ 表示中コメントをAI仕分け（熱量/危険）
-          </button>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-          <span id="batchSelectedCount" class="sub">送信対象: 0件</span>
-          <button id="btnBatchPost" type="button" class="ok-btn" onclick="batchSubmitSelectedReplies()">
-            🚀 チェック済みをまとめて送信
-          </button>
-        </div>
-      </div>
-
-      <div id="commentsList"></div>
-    </section>
-
-    <section id="panelPostManual" class="hidden">
-      <div class="card">
-        <div class="toolbar" style="margin-bottom: 10px;">
-          <div>
-            <h2 style="margin: 0; font-size: 1.05rem;">📣 投稿・アンケートコメント用 AI返信案ジェネレーター</h2>
-            <div class="sub">APIに反映されない「投稿／アンケート」のコメントを貼り付けて、3パターンの返信案を作成します。</div>
-          </div>
-          <a class="yt-link" href="https://studio.youtube.com/channel/UC2f72VPKyQOp4gG_PDL87YA/comments" target="_blank" rel="noopener noreferrer">
-            🔗 YouTube Studioのコメント欄を開く
-          </a>
-        </div>
-
-        <div class="form-grid">
-          <div>
-            <label for="pmPostContext">元の投稿内容・アンケートテーマ（任意）</label>
-            <input id="pmPostContext" type="text" placeholder="例: 天皇杯 2-0 快勝！MVPアンケート" />
-          </div>
-          <div>
-            <label for="pmAuthorName">コメント投稿者名（任意）</label>
-            <input id="pmAuthorName" type="text" placeholder="例: @nsn-k2y" />
-          </div>
-          <div class="full">
-            <label for="pmCommentText">視聴者コメント（必須・Studioから貼り付け）</label>
-            <textarea id="pmCommentText" style="min-height: 96px;" placeholder="ここに視聴者からのコメントを貼り付けてください"></textarea>
-          </div>
-          <div class="full" style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button id="btnGenPostManual" type="button" class="primary" onclick="generatePostManualDrafts()">
-              🤖 AI返信案を3パターン作成
-            </button>
-            <button type="button" onclick="clearPostManualForm()">🧹 入力をクリア</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="postManualResultArea" class="hidden">
-        <div class="manual-draft-card">
-          <div class="manual-draft-head">
-            <span>🔥 熱意爆発バージョン</span>
-            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftPassionate')">
-              📋 コピー
-            </button>
-          </div>
-          <textarea id="pmDraftPassionate"></textarea>
-        </div>
-
-        <div class="manual-draft-card">
-          <div class="manual-draft-head">
-            <span>☀️ ポジティブバージョン</span>
-            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftPositive')">
-              📋 コピー
-            </button>
-          </div>
-          <textarea id="pmDraftPositive"></textarea>
-        </div>
-
-        <div class="manual-draft-card">
-          <div class="manual-draft-head">
-            <span>🧊 クールバージョン</span>
-            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftCool')">
-              📋 コピー
-            </button>
-          </div>
-          <textarea id="pmDraftCool"></textarea>
+        <div class="field" style="align-self: flex-end;">
+          <button type="button" onclick="saveConnectionLocal()">保存して接続テスト</button>
         </div>
       </div>
     </section>
 
-    <section id="panelFirstComment" class="hidden">
-      <div class="card">
-        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
-        <div class="form-grid">
-          <div class="full">
-            <label for="fcVideoSelect">最新動画一覧から選択（選ぶとURL/IDとタイトルを自動入力）</label>
-            <select id="fcVideoSelect" onchange="onSelectVideoForSchedule()">
-              <option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>
+    <div class="grid-2">
+      <!-- 声色・ポーズ・分割設定 -->
+      <section class="card">
+        <h2><span>🎛️ 声色・トーン・分割設定</span></h2>
+
+        <div class="row">
+          <div class="field grow">
+            <label for="voicePreset">話者プリセット</label>
+            <select id="voicePreset">
+              <option value="neural2_d">男性・張りあり（ja-JP-Neural2-D）</option>
+              <option value="neural2_c">男性・落ち着き（ja-JP-Neural2-C）</option>
+              <option value="neural2_b">女性・自然（ja-JP-Neural2-B）</option>
+              <option value="wavenet_d">男性・WaveNet（ja-JP-Wavenet-D）</option>
+              <option value="wavenet_b">女性・WaveNet（ja-JP-Wavenet-B）</option>
             </select>
           </div>
-          <div>
-            <label for="fcVideoInput">動画URL または 動画ID（必須）</label>
-            <div style="display:flex; gap:6px;">
-              <input id="fcVideoInput" type="text" placeholder="例: https://youtu.be/xxxx または 11桁のID" />
-              <button id="btnFetchMeta" type="button" onclick="fetchVideoInfoForSchedule()" style="white-space:nowrap;">
-                📥 動画情報取得
-              </button>
-            </div>
+          <div class="field grow">
+            <label for="toneStyle">トーン／スタイル補正</label>
+            <select id="toneStyle">
+              <option value="hype">🔥 熱い応援・高揚感（やや速め・高め）</option>
+              <option value="commentary">📣 実況・テンポ重視（速め・明瞭）</option>
+              <option value="warm">🤝 親しみ・語りかけ（少しゆったり）</option>
+              <option value="calm">🌙 落ち着いた振り返り（ゆっくり・低め）</option>
+            </select>
           </div>
-          <div>
-            <label for="fcScheduledAt">投稿予定日時（必須・日本時間）</label>
-            <input id="fcScheduledAt" type="datetime-local" />
+        </div>
+
+        <div class="row">
+          <div class="field grow">
+            <label for="speakingRate">
+              読み上げ速度 <span id="speakingRateVal" class="range-val">1.08x</span>
+            </label>
+            <input id="speakingRate" type="range" min="0.6" max="1.6" step="0.02" value="1.08" oninput="syncRangeLabels()" />
           </div>
-          <div class="full">
-            <label for="fcVideoTitle">動画タイトル（任意・AI案作成に使用）</label>
-            <input id="fcVideoTitle" type="text" placeholder="例: 【現地レポ】劇的勝利の瞬間！" />
+          <div class="field grow">
+            <label for="pitch">
+              ピッチ（声の高さ） <span id="pitchVal" class="range-val">+0.5</span>
+            </label>
+            <input id="pitch" type="range" min="-10" max="10" step="0.5" value="0.5" oninput="syncRangeLabels()" />
           </div>
-          <div class="full">
-            <label for="fcVideoDescription">動画概要欄（自動取得または任意・AI案作成に使用）</label>
-            <textarea id="fcVideoDescription" style="min-height: 62px;" placeholder="「📥 動画情報取得」を押すと概要欄が自動で入ります（任意）"></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field grow">
+            <label for="splitMode">パート分割モード</label>
+            <select id="splitMode">
+              <option value="paragraphs">段落ごとに分割（カット編集向け・おすすめ）</option>
+              <option value="sentences">文（句点・改行）ごとに細かく分割</option>
+              <option value="single">1本の音声としてまとめて生成</option>
+            </select>
           </div>
-          <div class="full">
-            <label for="fcNote">アンケートや問いかけのメモ（任意・AI案作成に使用）</label>
-            <input id="fcNote" type="text" placeholder="例: MOMは誰だと思う？コメントで教えてください！" />
+          <div class="field grow">
+            <label for="autoBreakSeconds">
+              行間の自動ポーズ <span id="autoBreakVal" class="range-val">0.35s</span>
+            </label>
+            <input id="autoBreakSeconds" type="range" min="0" max="1.5" step="0.05" value="0.35" oninput="syncRangeLabels()" />
           </div>
-          <div class="full">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <label for="fcCommentText" style="margin:0;">投稿する最初のコメント本文（必須）</label>
-              <button type="button" onclick="generateFirstCommentDraft()" style="padding:5px 10px; font-size:0.78rem;">
-                ✨ AIで最初のコメント案を作成
-              </button>
-            </div>
-            <textarea id="fcCommentText" placeholder="動画公開後に投稿したいコメントを入力してください"></textarea>
+        </div>
+      </section>
+
+      <!-- 同画面BGMプレイヤー＆BGMプロンプト -->
+      <section class="card">
+        <h2><span>🎵 同画面BGMプレイヤー＆プロンプト</span></h2>
+
+        <div class="field">
+          <label for="bgmPresetUrl">定番BGM URL（MP3/WAV等）またはローカル音源を選択</label>
+          <div class="row">
+            <input id="bgmPresetUrl" type="text" class="grow" placeholder="https://example.com/kashima_bgm.mp3" onchange="applyBgmSource()" />
+            <label style="margin: 0;">
+              <button type="button" onclick="document.getElementById('bgmLocalFile').click()">📂 ローカル音源</button>
+              <input id="bgmLocalFile" type="file" accept="audio/*" class="hidden" onchange="handleLocalBgmFile(event)" />
+            </label>
           </div>
-          <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="primary" onclick="createSchedule()">📌 予約を登録</button>
-            <button type="button" onclick="runSchedulerNow()">⚡ 今すぐ期限到来キューを実行</button>
-          </div>
+        </div>
+
+        <div class="field">
+          <label for="bgmVolume">
+            BGM音量 <span id="bgmVolumeVal" class="range-val">25%</span>
+          </label>
+          <input id="bgmVolume" type="range" min="0" max="1" step="0.05" value="0.25" oninput="syncRangeLabels(); applyBgmVolume();" />
+          <div class="hint">ナレーション音声と聞き比べやすいように、まずは20〜30%前後がおすすめです。</div>
+        </div>
+
+        <div class="field">
+          <audio id="bgmPlayer" controls loop></audio>
+        </div>
+
+        <div class="field">
+          <label for="bgmMoodHint">BGM雰囲気メモ（AIプロンプト作成用）</label>
+          <input id="bgmMoodHint" type="text" placeholder="例：鹿島アントラーズ勝利・熱いサポーター応援・疾走感" />
+        </div>
+
+        <div class="row">
+          <button id="btnGenBgmPrompt" type="button" onclick="generateBgmPromptFromScript()">✨ 台本からBGMプロンプト作成</button>
+          <button type="button" onclick="copyBgmPrompt()">📋 プロンプトをコピー</button>
+        </div>
+
+        <div id="bgmPromptOutput" class="prompt-box hidden"></div>
+      </section>
+    </div>
+
+    <!-- 台本編集・音声生成・ダウンロード -->
+    <section class="card">
+      <h2>
+        <span>📝 台本編集＆音声生成・ダウンロード</span>
+        <span id="charCountBadge" class="badge">0文字</span>
+      </h2>
+
+      <div class="field">
+        <label for="shNarrationOut">ナレーション台本（直接編集可・<code>[間0.5s]</code> で任意ポーズ挿入可）</label>
+        <textarea id="shNarrationOut" oninput="updateCharCount()" placeholder="ここにShorts台本やコメント読み上げ用テキストを入力・編集してください。&#10;&#10;例：&#10;鹿島アントラーズ、土壇場の逆転劇！[間0.5s]&#10;サポーターの声援がスタジアムを揺らしました！">鹿島アントラーズ、最高の一戦でした！[間0.5s]
+次の試合もみんなで熱く応援しましょう！</textarea>
+        <div class="row" style="margin-top: 8px;">
+          <button type="button" onclick="insertBreakTag('[間0.5s]')">⏸️ [間0.5s] を挿入</button>
+          <button type="button" onclick="insertBreakTag('[間1.0s]')">⏸️ [間1.0s] を挿入</button>
+          <button type="button" onclick="clearScriptText()">🗑️ 台本クリア</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="toolbar" style="margin-bottom:8px;">
-          <h2 style="margin: 0; font-size: 1.05rem;">予約キュー一覧</h2>
-          <button type="button" onclick="refreshSchedulesOnly()">↻ 予約一覧更新</button>
-        </div>
-        <div id="schedulesList"></div>
+      <div class="row" style="margin-top: 14px;">
+        <button id="btnSynthesizeAll" type="button" class="primary" onclick="generateSpeechParts()">
+          🔊 音声を生成する
+        </button>
+        <button id="btnDownloadAllParts" type="button" class="ok-btn hidden" onclick="downloadAllGeneratedParts()">
+          ⬇️ 生成済みを順次ダウンロード
+        </button>
       </div>
-    </section>
 
-    <section id="panelIdeas" class="hidden">
-      <div class="card">
-        <div class="toolbar" style="margin-bottom: 8px;">
-          <div>
-            <h2 style="margin: 0; font-size: 1.05rem;">📊 視聴者コメントから次回ネタ・アンケート抽出</h2>
-            <div class="sub">取得済みの直近コメント全体をGeminiで分析し、話題の選手・アンケート案・次回企画案をまとめます。</div>
-          </div>
-          <button id="btnAnalyzeIdeas" type="button" class="primary" onclick="analyzeCommentsIdeas()">
-            🧠 今すぐコメントを分析
-          </button>
-        </div>
-        <div id="ideasReportArea" class="report-box hidden"></div>
-      </div>
-    </section>
-
-    <section id="panelShorts" class="hidden">
-      <div class="shorts-workspace">
-        <div>
-          <div class="card">
-            <h2 style="margin: 0 0 8px; font-size: 1.05rem;">🎬 アンケート → Shorts台本・テロップ原稿メーカー</h2>
-            <div class="sub" style="margin-bottom: 12px;">
-              アンケート結果の選択肢・割合・票数を貼り付けると、30〜45秒尺の台本・テロップ原稿と、9:16素材スライドを自動作成します。
-            </div>
-
-            <div class="form-grid">
-              <div class="full">
-                <label for="shPollText">アンケート結果・投票データ（貼り付け）</label>
-                <textarea id="shPollText" style="min-height: 110px;" placeholder="例:&#10;天皇杯 2-0 快勝！MVPアンケート（616票）&#10;吉田湊海 75%&#10;悪天候の中でハードワークした中盤・前線 12%&#10;松村優太 11%&#10;その他 2%"></textarea>
-              </div>
-              <div class="full">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                  <label for="shCommentsText" style="margin:0;">サポーターコメント・参考の声（任意）</label>
-                  <button type="button" onclick="pullCommentsIntoShorts()" style="padding:4px 9px; font-size:0.75rem;">
-                    📥 取得済みコメントから自動引用
-                  </button>
-                </div>
-                <textarea id="shCommentsText" style="min-height: 76px;" placeholder="コメントを貼り付けるか、「取得済みコメントから自動引用」を押してください"></textarea>
-              </div>
-              <div class="full">
-                <label for="shFocusNote">切り口・補足メモ（任意）</label>
-                <input id="shFocusNote" type="text" placeholder="例: 悪天候＆極寒の中での勝利を讃える熱めトーン" />
-              </div>
-              <div class="full">
-                <button id="btnGenShorts" type="button" class="primary" onclick="generateShortsPackage()">
-                  ✨ Shorts台本・テロップ・素材を一括生成
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div id="shortsOutputsArea" class="hidden">
-            <div class="card">
-              <div class="manual-draft-head">
-                <span>🎙️ ナレーション台本（30〜45秒尺）</span>
-                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shNarrationOut')">
-                  📋 コピー
-                </button>
-              </div>
-              <textarea id="shNarrationOut" style="min-height: 130px;"></textarea>
-            </div>
-
-            <div class="card">
-              <div class="manual-draft-head">
-                <span>📝 テロップ原稿（行分け・編集ソフト貼付用）</span>
-                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shTelopOut')">
-                  📋 コピー
-                </button>
-              </div>
-              <textarea id="shTelopOut" style="min-height: 150px;"></textarea>
-            </div>
-
-            <div class="card">
-              <div class="manual-draft-head">
-                <span>🎞️ シーン・画像構成メモ</span>
-                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shScenesOut')">
-                  📋 コピー
-                </button>
-              </div>
-              <textarea id="shScenesOut" style="min-height: 110px;"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <div class="card viewer-sticky">
-          <div class="viewer-controls">
-            <div>
-              <h2 style="margin: 0; font-size: 1rem;">📱 9:16 動画素材ビューア</h2>
-              <div class="sub" id="slideStepLabel">スライド 1 / 3（タイトル＆集計）</div>
-            </div>
-            <button type="button" class="ok-btn" style="padding: 6px 10px; font-size: 0.78rem;" onclick="downloadSlidePng()">
-              🖼️ PNG保存
-            </button>
-          </div>
-
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <button type="button" style="flex:1; padding:6px 10px; font-size:0.8rem;" onclick="prevSlide()">◀ 前へ</button>
-            <button type="button" style="flex:1; padding:6px 10px; font-size:0.8rem;" onclick="nextSlide()">次へ ▶</button>
-          </div>
-
-          <div id="shortsSlide916" class="slide-916"></div>
-          <div class="note-hint" style="text-align:center;">
-            ※ 画面録画・スクショ・PNG保存でShorts素材として活用できます。
-          </div>
-        </div>
-      </div>
+      <div id="audioPartsContainer" class="parts-list"></div>
     </section>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec';
-    const DEFAULT_ADMIN_TOKEN = '51312113Syou';
-    const STORAGE_KEY = 'syou_yt_admin_config_v1';
-
-    let state = {
-      channel: null,
-      videos: [],
-      comments: [],
-      schedules: [],
-      replyStates: {},
-      filterDrawerOpen: false,
-      slideIndex: 0,
-      shortsData: {
-        pollTitle: '鹿Syouチャンネル ファン投票',
-        totalVotesLabel: 'アンケート集計結果',
-        rankings: [
-          { label: '1位 選択肢A', percent: 65, votesLabel: '65%' },
-          { label: '2位 選択肢B', percent: 22, votesLabel: '22%' },
-          { label: '3位 選択肢C', percent: 13, votesLabel: '13%' }
-        ],
-        highlightQuote: '熱い応援と投票ありがとうございます！次の試合も共に闘いましょう！',
-        narrationScript: '「Shorts台本・素材」タブからアンケート結果を貼り付けて「一括生成」を押すと、ここに30〜45秒尺の台本が作成されます。',
-        telopLines: ['【速報】ファン投票結果発表！', '熱いご投票ありがとうございました！'],
-        sceneNotes: ['冒頭: タイトル＆総票数カット', '中盤: ランキングバーを順番に表示', '終盤: サポーターの声＆チャンネル登録誘導']
-      }
+    const INITIAL_DEFAULTS = {
+      voicePreset: 'neural2_d',
+      toneStyle: 'hype',
+      speakingRate: 1.08,
+      pitch: 0.5,
+      splitMode: 'paragraphs',
+      autoBreakSeconds: 0.35,
+      bgmPresetUrl: '',
+      bgmPresetLabel: '',
+      bgmVolume: 0.25,
+      bgmMoodHint: '鹿島アントラーズの勝利・熱いサポーター応援・高揚感のあるアップテンポ'
     };
 
-    function showToast(msg, isError = false) {
+    const LS_URL_KEY = 'kashima_studio_gas_url_v1';
+    const LS_TOKEN_KEY = 'kashima_studio_admin_token_v1';
+
+    let generatedParts = []; // { index, label, text, blobUrl, filename, applied }
+    let localBgmObjectUrl = '';
+    let latestBgmPromptText = '';
+
+    function showToast(message, isError = false) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.borderColor = isError ? '#ef4444' : '#10b981';
+      el.textContent = message;
+      el.classList.toggle('error', Boolean(isError));
       el.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove('show'), 3800);
+      showToast._timer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3600);
     }
 
-    function toggleSettingsPanel() {
-      document.getElementById('settingsPanel').classList.toggle('hidden');
+    function updateCharCount() {
+      const text = document.getElementById('shNarrationOut').value || '';
+      document.getElementById('charCountBadge').textContent = `${text.length}文字`;
     }
 
-    function toggleFilterDrawer() {
-      state.filterDrawerOpen = !state.filterDrawerOpen;
-      const drawer = document.getElementById('filterDrawer');
-      const btn = document.getElementById('btnToggleFilters');
-      drawer.classList.toggle('hidden', !state.filterDrawerOpen);
-      btn.classList.toggle('open', state.filterDrawerOpen);
-      btn.textContent = state.filterDrawerOpen ? '🎛️ 絞り込み条件 ▴' : '🎛️ 絞り込み条件 ▾';
+    function syncRangeLabels() {
+      const rate = Number(document.getElementById('speakingRate').value || 1.0);
+      const pitch = Number(document.getElementById('pitch').value || 0.0);
+      const breakSec = Number(document.getElementById('autoBreakSeconds').value || 0.0);
+      const bgmVol = Number(document.getElementById('bgmVolume').value || 0.25);
+
+      document.getElementById('speakingRateVal').textContent = `${rate.toFixed(2)}x`;
+      document.getElementById('pitchVal').textContent = `${pitch >= 0 ? '+' : ''}${pitch.toFixed(1)}`;
+      document.getElementById('autoBreakVal').textContent = `${breakSec.toFixed(2)}s`;
+      document.getElementById('bgmVolumeVal').textContent = `${Math.round(bgmVol * 100)}%`;
     }
 
-    function updateFilterSummary() {
-      const sourceFilter = document.getElementById('sourceFilter').value;
-      const categoryFilter = document.getElementById('categoryFilter').value;
-      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
-      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
-      const regularOnly = document.getElementById('regularOnly').checked;
+    function applyBgmVolume() {
+      const vol = Number(document.getElementById('bgmVolume').value || 0.25);
+      const player = document.getElementById('bgmPlayer');
+      player.volume = Math.max(0, Math.min(1, vol));
+    }
 
-      const parts = [];
-      if (sourceFilter === 'video') parts.push('🎬 通常動画');
-      else if (sourceFilter === 'short') parts.push('📱 Shorts');
-      else if (sourceFilter === 'post') parts.push('📣 投稿');
-
-      if (categoryFilter === 'hot') parts.push('🔥 熱い感想');
-      else if (categoryFilter === 'normal') parts.push('💬 通常');
-      else if (categoryFilter === 'risk') parts.push('⚠️ 注意');
-
-      if (filterVideoId) {
-        const v = state.videos.find(item => item.videoId === filterVideoId);
-        const shortTitle = v?.title ? (v.title.length > 16 ? v.title.slice(0, 16) + '…' : v.title) : filterVideoId;
-        parts.push(`動画: ${shortTitle}`);
+    function applyBgmSource() {
+      const url = (document.getElementById('bgmPresetUrl').value || '').trim();
+      const player = document.getElementById('bgmPlayer');
+      if (!url) {
+        player.removeAttribute('src');
+        player.load();
+        return;
       }
-
-      if (regularOnly) parts.push('⭐ 常連のみ');
-      if (unrepliedOnly) parts.push('未返信のみ');
-      else parts.push('すべて表示');
-
-      document.getElementById('activeFilterSummary').textContent = parts.join(' / ');
+      player.src = url;
+      applyBgmVolume();
     }
 
-    function getConfig() {
-      const url = (document.getElementById('gasUrl').value || DEFAULT_GAS_URL).trim();
-      const token = (document.getElementById('adminToken').value || DEFAULT_ADMIN_TOKEN).trim();
-      if (!url) throw new Error('GAS Webアプリ URL を入力してください。');
-      if (!token) throw new Error('合言葉（ADMIN_TOKEN）を入力してください。');
-      return { url, token };
-    }
-
-    function saveSettings() {
-      try {
-        const cfg = getConfig();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-        showToast('接続設定を保存しました');
-        document.getElementById('settingsPanel').classList.add('hidden');
-      } catch (e) {
-        showToast(e.message, true);
+    function handleLocalBgmFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (localBgmObjectUrl) {
+        URL.revokeObjectURL(localBgmObjectUrl);
       }
+      localBgmObjectUrl = URL.createObjectURL(file);
+      document.getElementById('bgmPresetUrl').value = localBgmObjectUrl;
+      const player = document.getElementById('bgmPlayer');
+      player.src = localBgmObjectUrl;
+      applyBgmVolume();
+      showToast(`ローカルBGM「${file.name}」を読み込みました`);
     }
 
-    function loadSettings() {
-      document.getElementById('gasUrl').value = DEFAULT_GAS_URL;
-      document.getElementById('adminToken').value = DEFAULT_ADMIN_TOKEN;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.url) document.getElementById('gasUrl').value = parsed.url;
-        if (parsed.token) document.getElementById('adminToken').value = parsed.token;
-      } catch (_) {}
+    function insertBreakTag(tag) {
+      const ta = document.getElementById('shNarrationOut');
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.slice(0, start);
+      const after = ta.value.slice(end);
+      ta.value = `${before}${tag}${after}`;
+      ta.focus();
+      const nextPos = start + tag.length;
+      ta.setSelectionRange(nextPos, nextPos);
+      updateCharCount();
     }
 
-    function switchTab(tab) {
-      document.getElementById('panelReplies').classList.toggle('hidden', tab !== 'replies');
-      document.getElementById('panelPostManual').classList.toggle('hidden', tab !== 'postManual');
-      document.getElementById('panelFirstComment').classList.toggle('hidden', tab !== 'firstComment');
-      document.getElementById('panelIdeas').classList.toggle('hidden', tab !== 'ideas');
-      document.getElementById('panelShorts').classList.toggle('hidden', tab !== 'shorts');
-      document.getElementById('replyFilterBar').classList.toggle('hidden', tab !== 'replies');
-
-      document.getElementById('tabBtnReplies').classList.toggle('active', tab === 'replies');
-      document.getElementById('tabBtnPostManual').classList.toggle('active', tab === 'postManual');
-      document.getElementById('tabBtnFirstComment').classList.toggle('active', tab === 'firstComment');
-      document.getElementById('tabBtnIdeas').classList.toggle('active', tab === 'ideas');
-      document.getElementById('tabBtnShorts').classList.toggle('active', tab === 'shorts');
-
-      if (tab === 'shorts') {
-        renderShortsSlide();
-      }
+    function clearScriptText() {
+      document.getElementById('shNarrationOut').value = '';
+      updateCharCount();
     }
 
-    async function apiGet(action = 'dashboard') {
-      const { url, token } = getConfig();
-      const sep = url.includes('?') ? '&' : '?';
-      const endpoint = `${url}${sep}action=${encodeURIComponent(action)}&token=${encodeURIComponent(token)}`;
-      const res = await fetch(endpoint);
-      const text = await res.text();
+    function getCurrentSettingsFromUi() {
+      const rawUrl = (document.getElementById('bgmPresetUrl').value || '').trim();
+      const persistableUrl = rawUrl.startsWith('blob:') ? '' : rawUrl;
+      return {
+        voicePreset: document.getElementById('voicePreset').value,
+        toneStyle: document.getElementById('toneStyle').value,
+        speakingRate: Number(document.getElementById('speakingRate').value),
+        pitch: Number(document.getElementById('pitch').value),
+        splitMode: document.getElementById('splitMode').value,
+        autoBreakSeconds: Number(document.getElementById('autoBreakSeconds').value),
+        bgmPresetUrl: persistableUrl,
+        bgmVolume: Number(document.getElementById('bgmVolume').value),
+        bgmMoodHint: (document.getElementById('bgmMoodHint').value || '').trim()
+      };
+    }
 
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (_) {
-        throw new Error(`JSONではない応答が返りました（HTTP ${res.status}）: ${text.slice(0, 120)}`);
+    function applySettingsToUi(settings) {
+      const cfg = Object.assign({}, INITIAL_DEFAULTS, settings || {});
+      document.getElementById('voicePreset').value = cfg.voicePreset;
+      document.getElementById('toneStyle').value = cfg.toneStyle;
+      document.getElementById('speakingRate').value = cfg.speakingRate;
+      document.getElementById('pitch').value = cfg.pitch;
+      document.getElementById('splitMode').value = cfg.splitMode;
+      document.getElementById('autoBreakSeconds').value = cfg.autoBreakSeconds;
+      if (cfg.bgmPresetUrl) {
+        document.getElementById('bgmPresetUrl').value = cfg.bgmPresetUrl;
+        applyBgmSource();
       }
+      document.getElementById('bgmVolume').value = cfg.bgmVolume;
+      document.getElementById('bgmMoodHint').value = cfg.bgmMoodHint || '';
+      syncRangeLabels();
+      applyBgmVolume();
+    }
 
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `GET通信エラー（HTTP ${res.status}）`);
-      }
-      return data;
+    function resetToInitialDefaults() {
+      applySettingsToUi(INITIAL_DEFAULTS);
+      showToast('画面の入力値を初期値に戻しました（GASへ保存するには「💾 GASにデフォルト保存」を押してください）');
+    }
+
+    function saveConnectionLocal() {
+      const url = (document.getElementById('gasWebAppUrl').value || '').trim();
+      const token = (document.getElementById('gasAdminToken').value || '').trim();
+      localStorage.setItem(LS_URL_KEY, url);
+      localStorage.setItem(LS_TOKEN_KEY, token);
+      showToast('接続情報を保存しました。GASから設定を読み込みます...');
+      loadSettingsFromGas(true);
+    }
+
+    function loadConnectionLocal() {
+      const savedUrl = localStorage.getItem(LS_URL_KEY) || '';
+      const savedToken = localStorage.getItem(LS_TOKEN_KEY) || '';
+      if (savedUrl) document.getElementById('gasWebAppUrl').value = savedUrl;
+      if (savedToken) document.getElementById('gasAdminToken').value = savedToken;
     }
 
     async function apiPost(payload) {
-      const { url, token } = getConfig();
+      const url = (document.getElementById('gasWebAppUrl').value || '').trim();
+      const token = (document.getElementById('gasAdminToken').value || '').trim();
+      if (!url) {
+        throw new Error('GAS Webアプリ URL を入力してください。');
+      }
+      if (!token) {
+        throw new Error('ADMIN_TOKEN を入力してください。');
+      }
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, token })
+        body: JSON.stringify(Object.assign({}, payload, { token }))
       });
+
       const text = await res.text();
-
-      let data;
+      let json;
       try {
-        data = JSON.parse(text);
-      } catch (_) {
-        throw new Error(`JSONではない応答が返りました（HTTP ${res.status}）: ${text.slice(0, 120)}`);
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('GASからの応答がJSONではありません: ' + text.slice(0, 200));
       }
 
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `POST通信エラー（HTTP ${res.status}）`);
+      if (!json.ok) {
+        throw new Error(json.error || 'GAS処理でエラーが発生しました。');
       }
-      return data;
+      return json;
     }
 
-    async function loadDashboard() {
-      const btn = document.getElementById('btnReload');
-      btn.disabled = true;
+    async function loadSettingsFromGas(notify = false) {
+      const badge = document.getElementById('settingsSyncBadge');
       try {
-        const data = await apiGet('dashboard');
-        state.channel = data.channel;
-        state.videos = data.videos || [];
-        state.comments = data.comments || [];
-        state.schedules = data.schedules || [];
+        const res = await apiPost({ action: 'getStudioSettings' });
+        applySettingsToUi(res.settings);
+        badge.textContent = 'GAS同期済み';
+        badge.style.color = '#6ee7b7';
+        if (notify) {
+          showToast('GASからデフォルト設定を読み込みました！');
+        }
+      } catch (e) {
+        badge.textContent = '未同期';
+        if (notify) {
+          showToast(e.message, true);
+        }
+      }
+    }
 
-        document.getElementById('channelInfo').textContent =
-          `接続中: ${state.channel?.title || ''} (${state.channel?.channelId || ''})`;
-
-        populateVideoSelects();
-        onSourceFilterChange();
-        renderSchedules();
-        showToast(`読み込み完了（コメント ${state.comments.length}件 / 予約 ${state.schedules.length}件）`);
+    async function saveSettingsToGas() {
+      const btn = document.getElementById('btnSaveDefaults');
+      btn.disabled = true;
+      btn.textContent = '⏳ 保存中...';
+      try {
+        const settings = getCurrentSettingsFromUi();
+        const res = await apiPost({ action: 'saveStudioSettings', settings });
+        applySettingsToUi(res.settings);
+        const badge = document.getElementById('settingsSyncBadge');
+        badge.textContent = 'GAS保存済み';
+        badge.style.color = '#6ee7b7';
+        showToast('自分のデフォルト設定をGASに保存しました！');
       } catch (e) {
         showToast(e.message, true);
       } finally {
         btn.disabled = false;
+        btn.textContent = '💾 GASにデフォルト保存';
       }
     }
 
-    function populateVideoSelects() {
-      const filterSelect = document.getElementById('videoFilter');
-      const currentFilterVal = filterSelect.value;
-      filterSelect.innerHTML = '<option value="">すべての最新動画</option>';
+    function splitScriptIntoParts(rawText, mode) {
+      const cleaned = String(rawText || '').trim();
+      if (!cleaned) return [];
 
-      const scheduleSelect = document.getElementById('fcVideoSelect');
-      const currentScheduleVal = scheduleSelect.value;
-      scheduleSelect.innerHTML = '<option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>';
+      if (mode === 'single') {
+        return [cleaned];
+      }
 
-      state.videos.forEach(v => {
-        const tag = v.videoFormat === 'short' ? '[Shorts]' : '[通常]';
+      if (mode === 'sentences') {
+        const pieces = cleaned
+          .split(/(?<=[。！？!?])\s*|\r?\n+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        return pieces.length ? pieces : [cleaned];
+      }
 
-        const opt1 = document.createElement('option');
-        opt1.value = v.videoId;
-        opt1.textContent = `${tag} ${v.title}`;
-        filterSelect.appendChild(opt1);
+      // 既定: paragraphs（空行または改行単位でパート分け）
+      const blocks = cleaned
+        .split(/\r?\n\s*\r?\n|\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      return blocks.length ? blocks : [cleaned];
+    }
 
-        const opt2 = document.createElement('option');
-        opt2.value = v.videoId;
-        opt2.textContent = `${tag} ${v.title} (${v.videoId})`;
-        scheduleSelect.appendChild(opt2);
+    function base64ToBlob(base64, mimeType) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mimeType || 'audio/mpeg' });
+    }
+
+    function clearGeneratedParts() {
+      generatedParts.forEach(item => {
+        if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
       });
-
-      if ([...filterSelect.options].some(o => o.value === currentFilterVal)) {
-        filterSelect.value = currentFilterVal;
-      }
-      if ([...scheduleSelect.options].some(o => o.value === currentScheduleVal)) {
-        scheduleSelect.value = currentScheduleVal;
-      }
+      generatedParts = [];
+      document.getElementById('audioPartsContainer').innerHTML = '';
+      document.getElementById('btnDownloadAllParts').classList.add('hidden');
     }
 
-    function onSelectVideoForSchedule() {
-      const videoId = document.getElementById('fcVideoSelect').value;
-      if (!videoId) return;
-      const v = state.videos.find(item => item.videoId === videoId);
-      document.getElementById('fcVideoInput').value = v?.url || `https://youtu.be/${videoId}`;
-      if (v && v.title) {
-        document.getElementById('fcVideoTitle').value = v.title;
-      }
-    }
-
-    async function fetchVideoInfoForSchedule() {
-      const videoInput = document.getElementById('fcVideoInput').value.trim();
-      if (!videoInput) {
-        showToast('動画URLまたは動画IDを入力してください。', true);
+    async function generateSpeechParts() {
+      const scriptText = (document.getElementById('shNarrationOut').value || '').trim();
+      if (!scriptText) {
+        showToast('台本テキストを入力してください。', true);
         return;
       }
-      const btn = document.getElementById('btnFetchMeta');
+
+      const splitMode = document.getElementById('splitMode').value;
+      const chunks = splitScriptIntoParts(scriptText, splitMode);
+      if (!chunks.length) {
+        showToast('生成対象のパートが見つかりませんでした。', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnSynthesizeAll');
       btn.disabled = true;
-      btn.textContent = '取得中...';
+      clearGeneratedParts();
+
+      const settings = getCurrentSettingsFromUi();
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+
       try {
-        const res = await apiPost({ action: 'fetchVideoMetadata', videoInput });
-        const meta = res.metadata || {};
-        if (meta.title) document.getElementById('fcVideoTitle').value = meta.title;
-        if (meta.description !== undefined) document.getElementById('fcVideoDescription').value = meta.description;
-        showToast('動画タイトルと概要欄を取得しました！');
+        for (let i = 0; i < chunks.length; i++) {
+          btn.textContent = `⏳ 音声生成中 (${i + 1}/${chunks.length})...`;
+          const res = await apiPost({
+            action: 'synthesizeSpeech',
+            text: chunks[i],
+            voicePreset: settings.voicePreset,
+            toneStyle: settings.toneStyle,
+            speakingRate: settings.speakingRate,
+            pitch: settings.pitch,
+            autoBreakSeconds: settings.autoBreakSeconds
+          });
+
+          const blob = base64ToBlob(res.audioBase64, res.mimeType || 'audio/mpeg');
+          const blobUrl = URL.createObjectURL(blob);
+          const ext = res.fileExtension || 'mp3';
+          const partNum = String(i + 1).padStart(2, '0');
+          const filename = `kashima_part_${partNum}_${stamp}.${ext}`;
+
+          generatedParts.push({
+            index: i,
+            label: `パート ${i + 1} / ${chunks.length}`,
+            text: chunks[i],
+            blobUrl,
+            filename,
+            applied: res.applied || {}
+          });
+        }
+
+        renderGeneratedParts();
+        document.getElementById('btnDownloadAllParts').classList.remove('hidden');
+        showToast(`${generatedParts.length}パートの音声を生成しました！試聴してダウンロードできます。`);
       } catch (e) {
         showToast(e.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '📥 動画情報取得';
+        btn.textContent = '🔊 音声を生成する';
       }
     }
 
-    function onSourceFilterChange() {
-      const sourceFilter = document.getElementById('sourceFilter').value;
-      const videoFilterWrap = document.getElementById('videoFilterWrap');
-      const videoFilter = document.getElementById('videoFilter');
+    function renderGeneratedParts() {
+      const container = document.getElementById('audioPartsContainer');
+      container.innerHTML = '';
 
-      if (sourceFilter === 'post') {
-        videoFilter.value = '';
-        videoFilterWrap.classList.add('hidden');
-      } else {
-        videoFilterWrap.classList.remove('hidden');
-      }
-      renderComments();
-    }
+      generatedParts.forEach((part, idx) => {
+        const card = document.createElement('div');
+        card.className = 'part-item';
 
-    function isCommentRepliedByMe(comment) {
-      if (typeof comment.hasOwnReply === 'boolean') return comment.hasOwnReply;
-      const myId = state.channel?.channelId || '';
-      const myTitle = state.channel?.title || '';
-      return (comment.replies || []).some(r =>
-        (myId && r.authorChannelId && r.authorChannelId === myId) ||
-        (myTitle && r.authorDisplayName && r.authorDisplayName === myTitle)
-      );
-    }
+        const metaInfo = part.applied && part.applied.voiceName
+          ? ` (${part.applied.voiceName} / rate ${part.applied.speakingRate} / pitch ${part.applied.pitch})`
+          : '';
 
-    function getCommentTargetUrl(comment) {
-      if (comment.sourceType === 'post') {
-        const chId = state.channel?.channelId || comment.targetId || 'UC2f72VPKyQOp4gG_PDL87YA';
-        return `https://studio.youtube.com/channel/${encodeURIComponent(chId)}/comments`;
-      }
-      if (comment.targetUrl) return comment.targetUrl;
-      if (comment.videoFormat === 'short') {
-        return `https://www.youtube.com/shorts/${encodeURIComponent(comment.targetId || '')}?lc=${encodeURIComponent(comment.topCommentId || '')}`;
-      }
-      return `https://www.youtube.com/watch?v=${encodeURIComponent(comment.targetId || '')}&lc=${encodeURIComponent(comment.topCommentId || '')}`;
-    }
+        const header = document.createElement('div');
+        header.className = 'part-header';
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+        const title = document.createElement('div');
+        title.className = 'part-title';
+        title.textContent = `${part.label}${metaInfo}`;
 
-    function ensureReplyState(commentId) {
-      if (!state.replyStates[commentId]) {
-        state.replyStates[commentId] = {
-          drafts: null,
-          selectedPersona: 'passionate',
-          text: '',
-          generating: false,
-          posting: false,
-          banning: false,
-          selectedForBatch: false,
-          revisionNote: '',
-          category: '',
-          categoryReason: ''
-        };
-      }
-      return state.replyStates[commentId];
-    }
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'ok-btn';
+        dlBtn.textContent = `⬇️ ${part.filename}`;
+        dlBtn.onclick = () => triggerDownload(part.blobUrl, part.filename);
 
-    function getFilteredComments() {
-      const sourceFilter = document.getElementById('sourceFilter').value;
-      const categoryFilter = document.getElementById('categoryFilter').value;
-      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
-      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
-      const regularOnly = document.getElementById('regularOnly').checked;
+        header.appendChild(title);
+        header.appendChild(dlBtn);
 
-      return state.comments.filter(c => {
-        if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
-        if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
-        if (sourceFilter === 'short' && (c.sourceType !== 'video' || c.videoFormat !== 'short')) return false;
-        if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
-        if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
-        if (regularOnly && !c.isRegular) return false;
-        const rs = ensureReplyState(c.topCommentId);
-        if (categoryFilter && rs.category !== categoryFilter) return false;
-        return true;
+        const textDiv = document.createElement('div');
+        textDiv.className = 'part-text';
+        textDiv.textContent = part.text;
+
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.src = part.blobUrl;
+        audio.dataset.partIndex = String(idx);
+
+        card.appendChild(header);
+        card.appendChild(textDiv);
+        card.appendChild(audio);
+        container.appendChild(card);
       });
     }
 
-    function updateBatchSelectedCount() {
-      const count = Object.values(state.replyStates).filter(rs => rs.selectedForBatch && (rs.text || '').trim()).length;
-      document.getElementById('batchSelectedCount').textContent = `送信対象: ${count}件`;
+    function triggerDownload(blobUrl, filename) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
-    function renderComments() {
-      updateFilterSummary();
-      const list = getFilteredComments();
-
-      const unrepliedTotal = state.comments.filter(c => !isCommentRepliedByMe(c)).length;
-      document.getElementById('commentCountLabel').textContent =
-        `表示 ${list.length}件 / 未返信 ${unrepliedTotal}件 / 全 ${state.comments.length}件`;
-
-      const container = document.getElementById('commentsList');
-
-      if (!list.length) {
-        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。フィルターを変えるか、「🔄 最新データ読込」を押してみてください。</div>';
-        updateBatchSelectedCount();
+    function downloadAllGeneratedParts() {
+      if (!generatedParts.length) {
+        showToast('ダウンロードできる音声がありません。', true);
         return;
       }
-
-      container.innerHTML = list.map(c => {
-        const rs = ensureReplyState(c.topCommentId);
-        const isPost = c.sourceType === 'post';
-        const isShort = !isPost && c.videoFormat === 'short';
-        const replied = isCommentRepliedByMe(c);
-        const targetUrl = getCommentTargetUrl(c);
-
-        let badgeHtml = `<span class="source-badge src-video">🎬 通常動画</span>`;
-        if (isPost) {
-          badgeHtml = `<span class="source-badge src-post">📣 投稿コメント</span>`;
-        } else if (isShort) {
-          badgeHtml = `<span class="source-badge src-short">📱 Shorts</span>`;
-        }
-
-        const regularBadgeHtml = c.isRegular
-          ? `<span class="regular-badge">⭐ 常連 (${c.repeatCount}回)</span>`
-          : '';
-
-        const repliedBadgeHtml = replied
-          ? `<span class="replied-badge">✓ 返信済み</span>`
-          : '';
-
-        let catBadgeHtml = '';
-        let itemClass = 'comment-item';
-        if (rs.category === 'hot') {
-          itemClass += ' cat-hot';
-          catBadgeHtml = `<span class="cat-badge cat-hot-badge">🔥 熱い感想${rs.categoryReason ? `: ${escapeHtml(rs.categoryReason)}` : ''}</span>`;
-        } else if (rs.category === 'risk') {
-          itemClass += ' cat-risk';
-          catBadgeHtml = `<span class="cat-badge cat-risk-badge">⚠️ 要注意${rs.categoryReason ? `: ${escapeHtml(rs.categoryReason)}` : ''}</span>`;
-        } else if (rs.category === 'normal') {
-          catBadgeHtml = `<span class="cat-badge cat-normal-badge">💬 通常</span>`;
-        }
-
-        const targetLabel = isPost
-          ? 'チャンネル投稿（コミュニティ）'
-          : (c.targetTitle || '動画コメント');
-
-        const linkLabel = isPost
-          ? '🔗 Studioのコメント欄を開く'
-          : (isShort ? '🔗 Shortsを開く' : '🔗 動画・コメントを開く');
-
-        const repliesHtml = (c.replies && c.replies.length)
-          ? `<div class="existing-replies">
-               <strong>既存の返信 (${c.replies.length}件):</strong><br/>
-               ${c.replies.map(r => `<div>・<b>${escapeHtml(r.authorDisplayName)}</b>: ${escapeHtml(r.textOriginal)}</div>`).join('')}
-             </div>`
-          : '';
-
-        const personaButtons = rs.drafts ? `
-          <div class="persona-tabs">
-            <button type="button" class="persona-btn ${rs.selectedPersona === 'passionate' ? 'active' : ''}"
-              onclick="selectPersona('${c.topCommentId}', 'passionate')">🔥 熱意爆発</button>
-            <button type="button" class="persona-btn ${rs.selectedPersona === 'positive' ? 'active' : ''}"
-              onclick="selectPersona('${c.topCommentId}', 'positive')">☀️ ポジティブ</button>
-            <button type="button" class="persona-btn ${rs.selectedPersona === 'cool' ? 'active' : ''}"
-              onclick="selectPersona('${c.topCommentId}', 'cool')">🧊 クール</button>
-          </div>
-        ` : '';
-
-        return `
-          <div class="${itemClass}" id="cbox_${escapeHtml(c.topCommentId)}">
-            <div class="comment-meta">
-              ${badgeHtml}
-              ${catBadgeHtml}
-              ${regularBadgeHtml}
-              ${repliedBadgeHtml}
-              <span class="video-pill">${escapeHtml(targetLabel)}</span>
-              <a class="yt-link" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
-              <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
-              <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
-            </div>
-            <div class="comment-body">${escapeHtml(c.textOriginal)}</div>
-            ${repliesHtml}
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <button type="button" onclick="generateDraftsForComment('${c.topCommentId}')" ${rs.generating ? 'disabled' : ''}>
-                ${rs.generating ? '⏳ AI生成中...' : '🤖 AI返信案を3パターン生成'}
-              </button>
-              <button type="button" class="danger-btn" style="padding:6px 10px; font-size:0.78rem;"
-                onclick="banAuthorFromComment('${c.topCommentId}', '${escapeHtml(c.authorDisplayName)}')" ${rs.banning ? 'disabled' : ''}>
-                ${rs.banning ? '処理中...' : '🚫 チャンネルから非表示'}
-              </button>
-            </div>
-            <div class="draft-box">
-              ${personaButtons}
-              <textarea id="replyText_${escapeHtml(c.topCommentId)}"
-                placeholder="AI案を生成するか、ここに返信文を入力..."
-                oninput="onReplyTextInput('${c.topCommentId}', this.value)">${escapeHtml(rs.text)}</textarea>
-
-              <div class="revise-row">
-                <span class="sub">リテイク指示:</span>
-                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', 'もう少し短く簡潔に')">✂️ 短く</button>
-                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', '敬語を少し崩して親しみやすく')">😊 親しみやすく</button>
-                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', '試合や応援の熱量をさらに高めて')">🔥 熱量UP</button>
-                <input type="text" style="flex:1; min-width:160px; padding:5px 9px; font-size:0.8rem;"
-                  placeholder="自由な修正指示を入力..."
-                  value="${escapeHtml(rs.revisionNote)}"
-                  oninput="onRevisionInput('${c.topCommentId}', this.value)" />
-                <button type="button" style="padding:5px 10px; font-size:0.78rem;"
-                  onclick="generateDraftsForComment('${c.topCommentId}', true)" ${rs.generating ? 'disabled' : ''}>
-                  🔁 この指示で再生成
-                </button>
-              </div>
-
-              <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <label class="checkbox-pill" style="height:34px; padding:4px 10px; font-size:0.8rem;">
-                  <input type="checkbox" ${rs.selectedForBatch ? 'checked' : ''}
-                    onchange="toggleBatchSelect('${c.topCommentId}', this.checked)" />
-                  <span>まとめて送信に含める</span>
-                </label>
-                <button type="button" class="primary"
-                  onclick="submitReply('${c.topCommentId}', '${escapeHtml(c.targetId)}', '${escapeHtml(c.sourceType)}')"
-                  ${rs.posting ? 'disabled' : ''}>
-                  ${rs.posting ? '送信中...' : '🚀 返信を投稿'}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      updateBatchSelectedCount();
+      generatedParts.forEach((part, i) => {
+        setTimeout(() => {
+          triggerDownload(part.blobUrl, part.filename);
+        }, i * 260);
+      });
+      showToast(`${generatedParts.length}個のMP3ファイルを順次ダウンロード開始しました！`);
     }
 
-    function selectPersona(commentId, persona) {
-      const rs = ensureReplyState(commentId);
-      rs.selectedPersona = persona;
-      if (rs.drafts && rs.drafts[persona]) {
-        rs.text = rs.drafts[persona];
-      }
-      renderComments();
-    }
-
-    function onReplyTextInput(commentId, val) {
-      const rs = ensureReplyState(commentId);
-      rs.text = val;
-      updateBatchSelectedCount();
-    }
-
-    function onRevisionInput(commentId, val) {
-      const rs = ensureReplyState(commentId);
-      rs.revisionNote = val;
-    }
-
-    async function applyQuickRevision(commentId, note) {
-      const rs = ensureReplyState(commentId);
-      rs.revisionNote = note;
-      await generateDraftsForComment(commentId, true);
-    }
-
-    function toggleBatchSelect(commentId, checked) {
-      const rs = ensureReplyState(commentId);
-      rs.selectedForBatch = checked;
-      updateBatchSelectedCount();
-    }
-
-    async function generateDraftsForComment(commentId, isRevision = false) {
-      const comment = state.comments.find(c => c.topCommentId === commentId);
-      if (!comment) return;
-      const rs = ensureReplyState(commentId);
-      rs.generating = true;
-      renderComments();
-
-      try {
-        const res = await apiPost({
-          action: 'generateReplyDrafts',
-          commentText: comment.textOriginal,
-          videoTitle: comment.targetTitle,
-          authorName: comment.authorDisplayName,
-          sourceType: comment.sourceType,
-          videoFormat: comment.videoFormat || 'video',
-          repeatCount: comment.repeatCount || 1,
-          isRegular: Boolean(comment.isRegular),
-          revisionNote: isRevision ? (rs.revisionNote || '') : '',
-          previousDrafts: isRevision ? rs.drafts : null
-        });
-        const d = res.drafts || {};
-        rs.drafts = d;
-        if (d.category) rs.category = d.category;
-        if (d.categoryReason) rs.categoryReason = d.categoryReason;
-        const p = rs.selectedPersona || 'passionate';
-        rs.text = d[p] || d.passionate || d.positive || d.cool || '';
-        showToast(isRevision ? '修正指示を反映して再生成しました！' : '3パターンの返信案を生成しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        rs.generating = false;
-        renderComments();
-      }
-    }
-
-    async function batchGenerateDrafts() {
-      const targets = getFilteredComments().filter(c => !isCommentRepliedByMe(c)).slice(0, 8);
-      if (!targets.length) {
-        showToast('一括生成できる未返信コメントがありません。', true);
-        return;
-      }
-
-      const btn = document.getElementById('btnBatchDrafts');
+    async function generateBgmPromptFromScript() {
+      const btn = document.getElementById('btnGenBgmPrompt');
       btn.disabled = true;
-      btn.textContent = `⏳ 一括生成中 (${targets.length}件)...`;
+      btn.textContent = '⏳ BGM案を作成中...';
 
       try {
+        const scriptText = (document.getElementById('shNarrationOut').value || '').trim();
+        const moodHint = (document.getElementById('bgmMoodHint').value || '').trim();
+        const toneStyle = document.getElementById('toneStyle').value;
+
         const res = await apiPost({
-          action: 'batchGenerateReplyDrafts',
-          items: targets.map(c => ({
-            topCommentId: c.topCommentId,
-            commentText: c.textOriginal,
-            videoTitle: c.targetTitle,
-            authorName: c.authorDisplayName,
-            sourceType: c.sourceType,
-            videoFormat: c.videoFormat || 'video',
-            repeatCount: c.repeatCount || 1,
-            isRegular: Boolean(c.isRegular)
-          }))
+          action: 'generateBgmPrompt',
+          scriptText,
+          moodHint,
+          toneStyle
         });
 
-        let successCount = 0;
-        for (const r of (res.results || [])) {
-          if (!r.ok || !r.drafts) continue;
-          const rs = ensureReplyState(r.topCommentId);
-          rs.drafts = r.drafts;
-          if (r.drafts.category) rs.category = r.drafts.category;
-          if (r.drafts.categoryReason) rs.categoryReason = r.drafts.categoryReason;
-          const p = rs.selectedPersona || 'passionate';
-          rs.text = r.drafts[p] || r.drafts.passionate || r.drafts.positive || r.drafts.cool || '';
-          if (rs.category !== 'risk' && rs.text) {
-            rs.selectedForBatch = true;
-          }
-          successCount++;
-        }
+        const lines = [];
+        if (res.promptJa) lines.push(`【日本語BGMイメージ】\n${res.promptJa}`);
+        if (res.promptEn) lines.push(`【英語プロンプト（AI音楽生成向け）】\n${res.promptEn}`);
+        if (res.advice) lines.push(`【ミックス・編集アドバイス】\n${res.advice}`);
 
-        renderComments();
-        showToast(`${successCount}件のAI返信案を一括生成しました！内容を確認してまとめて送信できます。`);
+        latestBgmPromptText = lines.join('\n\n') || 'プロンプトを生成できませんでした。';
+        const box = document.getElementById('bgmPromptOutput');
+        box.textContent = latestBgmPromptText;
+        box.classList.remove('hidden');
+        showToast('台本に合わせたBGMプロンプトを作成しました！');
       } catch (e) {
         showToast(e.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '⚡ 未返信の上位8件を一括AI下書き生成';
+        btn.textContent = '✨ 台本からBGMプロンプト作成';
       }
     }
 
-    async function batchClassifyVisibleComments() {
-      const targets = getFilteredComments().slice(0, 30);
-      if (!targets.length) {
-        showToast('判定対象のコメントがありません。', true);
+    async function copyBgmPrompt() {
+      if (!latestBgmPromptText) {
+        showToast('先にBGMプロンプトを作成してください。', true);
         return;
       }
-
-      const btn = document.getElementById('btnBatchClassify');
-      btn.disabled = true;
-      btn.textContent = '⏳ AI仕分け中...';
-
       try {
-        const res = await apiPost({
-          action: 'batchClassifyComments',
-          items: targets.map(c => ({
-            topCommentId: c.topCommentId,
-            commentText: c.textOriginal,
-            videoTitle: c.targetTitle,
-            authorName: c.authorDisplayName,
-            sourceType: c.sourceType,
-            videoFormat: c.videoFormat || 'video'
-          }))
-        });
-
-        for (const item of (res.classifications || [])) {
-          if (!item.id) continue;
-          const rs = ensureReplyState(item.id);
-          if (item.category) rs.category = item.category;
-          if (item.reason) rs.categoryReason = item.reason;
-        }
-        renderComments();
-        showToast(`${targets.length}件のコメントをAI仕分けしました！`);
+        await navigator.clipboard.writeText(latestBgmPromptText);
+        showToast('BGMプロンプトをクリップボードにコピーしました！');
       } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🛡️ 表示中コメントをAI仕分け（熱量/危険）';
+        showToast('コピーに失敗しました。テキストを直接選択してコピーしてください。', true);
       }
     }
 
-    async function submitReply(parentId, targetId, sourceType) {
-      const rs = ensureReplyState(parentId);
-      const textarea = document.getElementById(`replyText_${parentId}`);
-      const replyText = (textarea ? textarea.value : rs.text || '').trim();
-      if (!replyText) {
-        showToast('返信文を入力してください。', true);
-        return;
+    window.addEventListener('DOMContentLoaded', () => {
+      loadConnectionLocal();
+      applySettingsToUi(INITIAL_DEFAULTS);
+      updateCharCount();
+
+      const hasUrl = Boolean((document.getElementById('gasWebAppUrl').value || '').trim());
+      const hasToken = Boolean((document.getElementById('gasAdminToken').value || '').trim());
+      if (hasUrl && hasToken) {
+        loadSettingsFromGas(false);
       }
-
-      rs.posting = true;
-      renderComments();
-      try {
-        await apiPost({
-          action: 'postReply',
-          parentId,
-          targetId,
-          sourceType,
-          replyText,
-          persona: rs.selectedPersona || 'manual'
-        });
-        showToast('YouTubeに返信を投稿しました！');
-        rs.text = '';
-        rs.selectedForBatch = false;
-        await loadDashboard();
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        rs.posting = false;
-        renderComments();
-      }
-    }
-
-    async function batchSubmitSelectedReplies() {
-      const payloadList = [];
-      for (const c of state.comments) {
-        const rs = state.replyStates[c.topCommentId];
-        if (!rs || !rs.selectedForBatch) continue;
-        const domArea = document.getElementById(`replyText_${c.topCommentId}`);
-        const text = (domArea ? domArea.value : rs.text || '').trim();
-        if (!text) continue;
-        payloadList.push({
-          parentId: c.topCommentId,
-          targetId: c.targetId,
-          sourceType: c.sourceType,
-          replyText: text,
-          persona: rs.selectedPersona || 'batch'
-        });
-      }
-
-      if (!payloadList.length) {
-        showToast('送信する返信文がチェックされていません。', true);
-        return;
-      }
-
-      if (!confirm(`${payloadList.length}件の返信をYouTubeにまとめて投稿しますか？`)) {
-        return;
-      }
-
-      const btn = document.getElementById('btnBatchPost');
-      btn.disabled = true;
-      btn.textContent = `⏳ 送信中 (${payloadList.length}件)...`;
-
-      try {
-        const res = await apiPost({
-          action: 'batchPostReplies',
-          replies: payloadList
-        });
-        const results = res.results || [];
-        const okCount = results.filter(r => r.ok).length;
-        const errCount = results.length - okCount;
-
-        for (const r of results) {
-          if (r.ok && state.replyStates[r.parentId]) {
-            state.replyStates[r.parentId].text = '';
-            state.replyStates[r.parentId].selectedForBatch = false;
-          }
-        }
-
-        await loadDashboard();
-        if (errCount > 0) {
-          showToast(`${okCount}件送信完了、${errCount}件エラーがありました。`, true);
-        } else {
-          showToast(`${okCount}件の返信をまとめて投稿しました！`);
-        }
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🚀 チェック済みをまとめて送信';
-        updateBatchSelectedCount();
-      }
-    }
-
-    async function banAuthorFromComment(commentId, authorName) {
-      const label = authorName ? `「${authorName}」さん` : 'このコメント投稿者';
-      if (!confirm(`${label}をチャンネルから非表示（禁止ユーザー追加・コメント却下）にしますか？\n※ 解除はYouTube Studioの「設定＞コミュニティ＞ユーザー管理」から行えます。`)) {
-        return;
-      }
-
-      const rs = ensureReplyState(commentId);
-      rs.banning = true;
-      renderComments();
-
-      try {
-        await apiPost({ action: 'banCommentAuthor', commentId });
-        showToast(`${label}をチャンネルから非表示にしました。`);
-        await loadDashboard();
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        rs.banning = false;
-        renderComments();
-      }
-    }
-
-    async function generatePostManualDrafts() {
-      const commentText = document.getElementById('pmCommentText').value.trim();
-      const postContext = document.getElementById('pmPostContext').value.trim();
-      const authorName = document.getElementById('pmAuthorName').value.trim();
-
-      if (!commentText) {
-        showToast('視聴者コメントを貼り付けてください。', true);
-        return;
-      }
-
-      const btn = document.getElementById('btnGenPostManual');
-      btn.disabled = true;
-      btn.textContent = '⏳ AI生成中...';
-
-      try {
-        const res = await apiPost({
-          action: 'generateReplyDrafts',
-          commentText: commentText,
-          videoTitle: postContext || 'チャンネル投稿（コミュニティ／アンケート）',
-          authorName: authorName || '視聴者',
-          sourceType: 'post',
-          videoFormat: 'post'
-        });
-
-        const drafts = res.drafts || {};
-        document.getElementById('pmDraftPassionate').value = drafts.passionate || '';
-        document.getElementById('pmDraftPositive').value = drafts.positive || '';
-        document.getElementById('pmDraftCool').value = drafts.cool || '';
-        document.getElementById('postManualResultArea').classList.remove('hidden');
-        showToast('投稿コメント用の返信案を3パターン作成しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🤖 AI返信案を3パターン作成';
-      }
-    }
-
-    function clearPostManualForm() {
-      document.getElementById('pmCommentText').value = '';
-      document.getElementById('pmAuthorName').value = '';
-      document.getElementById('postManualResultArea').classList.add('hidden');
-    }
-
-    async function copyManualDraft(textareaId) {
-      const el = document.getElementById(textareaId);
-      const text = (el ? el.value : '').trim();
-      if (!text) {
-        showToast('コピーするテキストが空です。', true);
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('返信文をクリップボードにコピーしました！');
-      } catch (_) {
-        el.select();
-        document.execCommand('copy');
-        showToast('返信文をコピーしました！');
-      }
-    }
-
-    async function generateFirstCommentDraft() {
-      const videoTitle = document.getElementById('fcVideoTitle').value.trim();
-      const videoDescription = document.getElementById('fcVideoDescription').value.trim();
-      const note = document.getElementById('fcNote').value.trim();
-      if (!videoTitle && !videoDescription && !note) {
-        showToast('動画タイトル・概要欄・補足メモのいずれかを入力してください。', true);
-        return;
-      }
-      try {
-        showToast('最初のコメント案を作成中...');
-        const res = await apiPost({
-          action: 'generateFirstCommentDraft',
-          videoTitle,
-          videoDescription,
-          note
-        });
-        document.getElementById('fcCommentText').value = res.draft || '';
-        showToast('最初のコメント案を作成しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    async function createSchedule() {
-      const videoInput = document.getElementById('fcVideoInput').value.trim();
-      const scheduledAt = document.getElementById('fcScheduledAt').value;
-      const videoTitle = document.getElementById('fcVideoTitle').value.trim();
-      const commentText = document.getElementById('fcCommentText').value.trim();
-
-      if (!videoInput || !scheduledAt || !commentText) {
-        showToast('動画URL/ID・投稿予定日時・コメント本文は必須です。', true);
-        return;
-      }
-
-      try {
-        await apiPost({
-          action: 'addSchedule',
-          videoUrl: videoInput,
-          scheduledAt,
-          videoTitle,
-          commentText
-        });
-        showToast('最初のコメント予約を登録しました！');
-        document.getElementById('fcCommentText').value = '';
-        await refreshSchedulesOnly();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    async function cancelSchedule(id) {
-      try {
-        await apiPost({ action: 'cancelSchedule', id });
-        showToast('予約をキャンセルしました。');
-        await refreshSchedulesOnly();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    async function runSchedulerNow() {
-      try {
-        const res = await apiPost({ action: 'runSchedulerNow' });
-        state.schedules = res.schedules || [];
-        renderSchedules();
-        showToast('キュー処理を実行しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    async function refreshSchedulesOnly() {
-      try {
-        const res = await apiGet('schedules');
-        state.schedules = res.schedules || [];
-        renderSchedules();
-      } catch (e) {
-        showToast(e.message, true);
-      }
-    }
-
-    function renderSchedules() {
-      const container = document.getElementById('schedulesList');
-      if (!state.schedules.length) {
-        container.innerHTML = '<div class="sub">予約データはまだありません。</div>';
-        return;
-      }
-
-      container.innerHTML = state.schedules.map(s => {
-        const status = s.status || 'PENDING';
-        const schedStr = s.scheduled_at_iso ? new Date(s.scheduled_at_iso).toLocaleString('ja-JP') : '-';
-        const canCancel = status === 'PENDING';
-        const watchUrl = s.video_id ? `https://www.youtube.com/watch?v=${encodeURIComponent(s.video_id)}` : '';
-        return `
-          <div class="schedule-card">
-            <div class="comment-meta">
-              <span class="status-badge st-${escapeHtml(status)}">${escapeHtml(status)}</span>
-              <span>予定: <strong>${escapeHtml(schedStr)}</strong></span>
-              <span>動画ID: <code>${escapeHtml(s.video_id)}</code></span>
-              ${s.video_title ? `<span class="video-pill">${escapeHtml(s.video_title)}</span>` : ''}
-              ${watchUrl ? `<a class="yt-link" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer">🔗 動画を開く</a>` : ''}
-            </div>
-            <div class="comment-body" style="margin:6px 0;">${escapeHtml(s.comment_text)}</div>
-            ${s.error_message ? `<div style="color:#fca5a5; font-size:0.78rem;">エラー: ${escapeHtml(s.error_message)}</div>` : ''}
-            ${canCancel ? `<button type="button" onclick="cancelSchedule('${escapeHtml(s.id)}')" style="padding:5px 10px; font-size:0.78rem; margin-top:6px;">キャンセル</button>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function analyzeCommentsIdeas() {
-      if (!state.comments.length) {
-        showToast('先に「🔄 最新データ読込」でコメントを取得してください。', true);
-        return;
-      }
-      const btn = document.getElementById('btnAnalyzeIdeas');
-      btn.disabled = true;
-      btn.textContent = '⏳ 分析中...';
-
-      try {
-        const res = await apiPost({
-          action: 'analyzeCommentsForIdeas',
-          comments: state.comments.map(c => ({
-            sourceType: c.sourceType,
-            videoFormat: c.videoFormat,
-            videoTitle: c.targetTitle,
-            textOriginal: c.textOriginal
-          }))
-        });
-
-        const rpt = res.report || {};
-        const area = document.getElementById('ideasReportArea');
-        const renderList = arr => (Array.isArray(arr) && arr.length)
-          ? `<ul>${arr.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`
-          : '<div class="sub">該当なし</div>';
-
-        area.innerHTML = `
-          <h3>🗣️ よく挙がっている選手名・話題・熱量</h3>
-          ${renderList(rpt.highlights)}
-          <h3>🗳️ 次回コミュニティアンケート質問案（3選）</h3>
-          ${renderList(rpt.pollIdeas)}
-          <h3>🎬 次の通常動画・Shorts企画テーマ案（3選）</h3>
-          ${renderList(rpt.videoIdeas)}
-        `;
-        area.classList.remove('hidden');
-        showToast('コメント分析レポートを作成しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🧠 今すぐコメントを分析';
-      }
-    }
-
-    function pullCommentsIntoShorts() {
-      if (!state.comments.length) {
-        showToast('先に「🔄 最新データ読込」でコメントを取得してください。', true);
-        return;
-      }
-      const picked = state.comments.slice(0, 12).map(c => `・${c.textOriginal.replace(/\n/g, ' ')}`);
-      document.getElementById('shCommentsText').value = picked.join('\n');
-      showToast('最新コメント12件を引用しました！');
-    }
-
-    async function generateShortsPackage() {
-      const pollRawText = document.getElementById('shPollText').value.trim();
-      const extraComments = document.getElementById('shCommentsText').value.trim();
-      const focusNote = document.getElementById('shFocusNote').value.trim();
-
-      if (!pollRawText && !extraComments) {
-        showToast('アンケート結果または参考コメントを入力してください。', true);
-        return;
-      }
-
-      const btn = document.getElementById('btnGenShorts');
-      btn.disabled = true;
-      btn.textContent = '⏳ 生成中...';
-
-      try {
-        const res = await apiPost({
-          action: 'generateShortsPackage',
-          pollRawText,
-          extraComments,
-          focusNote
-        });
-
-        const pkg = res.shortsPackage || {};
-        state.shortsData = {
-          pollTitle: pkg.pollTitle || '鹿Syouチャンネル 投票結果',
-          totalVotesLabel: pkg.totalVotesLabel || 'ファン投票集計',
-          rankings: Array.isArray(pkg.rankings) && pkg.rankings.length ? pkg.rankings : state.shortsData.rankings,
-          highlightQuote: pkg.highlightQuote || '',
-          narrationScript: pkg.narrationScript || '',
-          telopLines: Array.isArray(pkg.telopLines) ? pkg.telopLines : [],
-          sceneNotes: Array.isArray(pkg.sceneNotes) ? pkg.sceneNotes : []
-        };
-
-        document.getElementById('shNarrationOut').value = state.shortsData.narrationScript;
-        document.getElementById('shTelopOut').value = state.shortsData.telopLines.join('\n');
-        document.getElementById('shScenesOut').value = state.shortsData.sceneNotes.map(n => `・${n}`).join('\n');
-        document.getElementById('shortsOutputsArea').classList.remove('hidden');
-
-        state.slideIndex = 0;
-        renderShortsSlide();
-        showToast('Shorts台本・テロップ原稿と9:16素材を作成しました！');
-      } catch (e) {
-        showToast(e.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✨ Shorts台本・テロップ・素材を一括生成';
-      }
-    }
-
-    function prevSlide() {
-      state.slideIndex = (state.slideIndex + 2) % 3;
-      renderShortsSlide();
-    }
-
-    function nextSlide() {
-      state.slideIndex = (state.slideIndex + 1) % 3;
-      renderShortsSlide();
-    }
-
-    function renderShortsSlide() {
-      const sd = state.shortsData;
-      const stepNames = [
-        'スライド 1 / 3（タイトル＆集計）',
-        'スライド 2 / 3（ランキングバー）',
-        'スライド 3 / 3（サポーターの声＆まとめ）'
-      ];
-      document.getElementById('slideStepLabel').textContent = stepNames[state.slideIndex] || stepNames[0];
-
-      const box = document.getElementById('shortsSlide916');
-      if (state.slideIndex === 0) {
-        box.innerHTML = `
-          <div>
-            <div class="slide-top-tag">SHORTS POLL RESULT</div>
-            <div class="slide-title">${escapeHtml(sd.pollTitle)}</div>
-            <div class="slide-sub">${escapeHtml(sd.totalVotesLabel)}</div>
-          </div>
-          <div style="text-align:center; padding: 16px 0;">
-            <div style="font-size: 2.2rem; font-weight: 900; color: #ef4444; letter-spacing: 0.04em;">結果発表</div>
-            <div style="font-size: 0.88rem; color: #e2e8f0; margin-top: 8px;">サポーター投票の注目ポイントをピックアップ！</div>
-          </div>
-          <div class="slide-footer">
-            <span>鹿Syouチャンネル</span>
-            <span>9:16 MATERIAL</span>
-          </div>
-        `;
-      } else if (state.slideIndex === 1) {
-        const rowsHtml = (sd.rankings || []).slice(0, 5).map((r, idx) => {
-          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
-          return `
-            <div class="rank-row">
-              <div class="rank-row-head">
-                <span>${idx + 1}. ${escapeHtml(r.label)}</span>
-                <span>${escapeHtml(r.votesLabel || pct + '%')}</span>
-              </div>
-              <div class="rank-bar-bg">
-                <div class="rank-bar-fill" style="width:${pct}%;"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        box.innerHTML = `
-          <div>
-            <div class="slide-top-tag">RANKING</div>
-            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
-          </div>
-          <div style="margin: 10px 0;">
-            ${rowsHtml}
-          </div>
-          <div class="slide-footer">
-            <span>${escapeHtml(sd.totalVotesLabel)}</span>
-            <span>2 / 3</span>
-          </div>
-        `;
-      } else {
-        box.innerHTML = `
-          <div>
-            <div class="slide-top-tag">SUPPORTER VOICE</div>
-            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
-          </div>
-          <div class="slide-quote-box">
-            「${escapeHtml(sd.highlightQuote || '熱いご投票ありがとうございます！')}」
-          </div>
-          <div class="slide-footer">
-            <span>鹿Syouチャンネル</span>
-            <span>3 / 3</span>
-          </div>
-        `;
-      }
-    }
-
-    function downloadSlidePng() {
-      const sd = state.shortsData;
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-      grad.addColorStop(0, '#240b12');
-      grad.addColorStop(0.55, '#0d1118');
-      grad.addColorStop(1, '#151d2e');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(24, 24, 1032, 1872);
-
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(84, 130, 320, 56);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('鹿Syouチャンネル', 104, 168);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px sans-serif';
-      ctx.fillText((sd.pollTitle || '投票結果').slice(0, 18), 84, 270);
-
-      ctx.fillStyle = '#fca5a5';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(sd.totalVotesLabel || '', 84, 330);
-
-      if (state.slideIndex === 0) {
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 110px sans-serif';
-        ctx.fillText('投票結果まとめ', 84, 920);
-      } else if (state.slideIndex === 1) {
-        let y = 460;
-        (sd.rankings || []).slice(0, 5).forEach((r, idx) => {
-          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 36px sans-serif';
-          ctx.fillText(`${idx + 1}. ${r.label} (${r.votesLabel || pct + '%'})`, 84, y);
-          ctx.fillStyle = 'rgba(255,255,255,0.14)';
-          ctx.fillRect(84, y + 20, 912, 36);
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(84, y + 20, Math.round(912 * (pct / 100)), 36);
-          y += 170;
-        });
-      } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(84, 720, 912, 340);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(84, 720, 16, 340);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 42px sans-serif';
-        ctx.fillText((sd.highlightQuote || '').slice(0, 22), 130, 860);
-        ctx.fillText((sd.highlightQuote || '').slice(22, 44), 130, 920);
-      }
-
-      const link = document.createElement('a');
-      link.download = `kashima_shorts_slide_${state.slideIndex + 1}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('9:16 PNG画像を保存しました！');
-    }
-
-    loadSettings();
-    updateFilterSummary();
-    renderShortsSlide();
-    const nowPlus1h = new Date(Date.now() + 60 * 60 * 1000);
-    nowPlus1h.setMinutes(nowPlus1h.getMinutes() - nowPlus1h.getTimezoneOffset());
-    document.getElementById('fcScheduledAt').value = nowPlus1h.toISOString().slice(0, 16);
+    });
   </script>
 </body>
 </html>
