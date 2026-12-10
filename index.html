@@ -175,15 +175,25 @@
       background: var(--accent-hover);
     }
 
+    button.ok-btn {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    button.ok-btn:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.3);
+    }
+
     .yt-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       color: #93c5fd;
       text-decoration: none;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(147, 197, 253, 0.35);
       background: rgba(59, 130, 246, 0.12);
@@ -198,12 +208,14 @@
       display: flex;
       gap: 8px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
+      min-width: 180px;
       padding: 11px 14px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: var(--surface);
     }
 
@@ -426,6 +438,23 @@
       color: var(--muted);
       margin-top: 6px;
     }
+
+    .manual-draft-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .manual-draft-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -462,10 +491,12 @@
     </section>
 
     <div class="tabs">
-      <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 コメント返信（AI 3案）</button>
+      <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 動画コメント返信（AI 3案）</button>
+      <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント返信作成（コピペ用）</button>
       <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
     </div>
 
+    <!-- タブ1: 動画・Shortsコメント一覧＆直接返信 -->
     <section id="panelReplies">
       <div class="toolbar">
         <div class="filter-group">
@@ -494,6 +525,75 @@
       <div id="commentsList"></div>
     </section>
 
+    <!-- タブ2: 投稿（アンケート・コミュニティ）コメント貼り付け AI返信案作成 -->
+    <section id="panelPostManual" class="hidden">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom: 10px;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.05rem;">📣 投稿・アンケートコメント用 AI返信案ジェネレーター</h2>
+            <div class="sub">APIに反映されない「投稿／アンケート」のコメントを貼り付けて、3パターンの返信案を作成します。</div>
+          </div>
+          <a class="yt-link" href="https://studio.youtube.com/channel/UC2f72VPKyQOp4gG_PDL87YA/comments" target="_blank" rel="noopener noreferrer">
+            🔗 YouTube Studioのコメント欄を開く
+          </a>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="pmPostContext">元の投稿内容・アンケートテーマ（任意）</label>
+            <input id="pmPostContext" type="text" placeholder="例: 天皇杯 2-0 快勝！MVPアンケート" />
+          </div>
+          <div>
+            <label for="pmAuthorName">コメント投稿者名（任意）</label>
+            <input id="pmAuthorName" type="text" placeholder="例: @nsn-k2y" />
+          </div>
+          <div class="full">
+            <label for="pmCommentText">視聴者コメント（必須・Studioから貼り付け）</label>
+            <textarea id="pmCommentText" style="min-height: 96px;" placeholder="ここに視聴者からのコメントを貼り付けてください"></textarea>
+          </div>
+          <div class="full" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="btnGenPostManual" type="button" class="primary" onclick="generatePostManualDrafts()">
+              🤖 AI返信案を3パターン作成
+            </button>
+            <button type="button" onclick="clearPostManualForm()">🧹 入力をクリア</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="postManualResultArea" class="hidden">
+        <div class="manual-draft-card">
+          <div class="manual-draft-head">
+            <span>🔥 熱意爆発バージョン</span>
+            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftPassionate')">
+              📋 コピー
+            </button>
+          </div>
+          <textarea id="pmDraftPassionate"></textarea>
+        </div>
+
+        <div class="manual-draft-card">
+          <div class="manual-draft-head">
+            <span>☀️ ポジティブバージョン</span>
+            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftPositive')">
+              📋 コピー
+            </button>
+          </div>
+          <textarea id="pmDraftPositive"></textarea>
+        </div>
+
+        <div class="manual-draft-card">
+          <div class="manual-draft-head">
+            <span>🧊 クールバージョン</span>
+            <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('pmDraftCool')">
+              📋 コピー
+            </button>
+          </div>
+          <textarea id="pmDraftCool"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ3: 最初のコメント予約 -->
     <section id="panelFirstComment" class="hidden">
       <div class="card">
         <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
@@ -606,11 +706,13 @@
     }
 
     function switchTab(tab) {
-      const isReplies = tab === 'replies';
-      document.getElementById('panelReplies').classList.toggle('hidden', !isReplies);
-      document.getElementById('panelFirstComment').classList.toggle('hidden', isReplies);
-      document.getElementById('tabBtnReplies').classList.toggle('active', isReplies);
-      document.getElementById('tabBtnFirstComment').classList.toggle('active', !isReplies);
+      document.getElementById('panelReplies').classList.toggle('hidden', tab !== 'replies');
+      document.getElementById('panelPostManual').classList.toggle('hidden', tab !== 'postManual');
+      document.getElementById('panelFirstComment').classList.toggle('hidden', tab !== 'firstComment');
+
+      document.getElementById('tabBtnReplies').classList.toggle('active', tab === 'replies');
+      document.getElementById('tabBtnPostManual').classList.toggle('active', tab === 'postManual');
+      document.getElementById('tabBtnFirstComment').classList.toggle('active', tab === 'firstComment');
     }
 
     async function apiGet(action = 'dashboard') {
@@ -726,7 +828,7 @@
 
     function getCommentTargetUrl(comment) {
       if (comment.sourceType === 'post') {
-        const chId = state.channel?.channelId || comment.targetId || '';
+        const chId = state.channel?.channelId || comment.targetId || 'UC2f72VPKyQOp4gG_PDL87YA';
         return `https://studio.youtube.com/channel/${encodeURIComponent(chId)}/comments`;
       }
       if (comment.targetUrl) return comment.targetUrl;
@@ -934,6 +1036,69 @@
       }
     }
 
+    // --- 投稿コメントコピペ用 AI返信案生成 ---
+    async function generatePostManualDrafts() {
+      const commentText = document.getElementById('pmCommentText').value.trim();
+      const postContext = document.getElementById('pmPostContext').value.trim();
+      const authorName = document.getElementById('pmAuthorName').value.trim();
+
+      if (!commentText) {
+        showToast('視聴者コメントを貼り付けてください。', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnGenPostManual');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI生成中...';
+
+      try {
+        const res = await apiPost({
+          action: 'generateReplyDrafts',
+          commentText: commentText,
+          videoTitle: postContext || 'チャンネル投稿（コミュニティ／アンケート）',
+          authorName: authorName || '視聴者',
+          sourceType: 'post',
+          videoFormat: 'post'
+        });
+
+        const drafts = res.drafts || {};
+        document.getElementById('pmDraftPassionate').value = drafts.passionate || '';
+        document.getElementById('pmDraftPositive').value = drafts.positive || '';
+        document.getElementById('pmDraftCool').value = drafts.cool || '';
+        document.getElementById('postManualResultArea').classList.remove('hidden');
+        showToast('投稿コメント用の返信案を3パターン作成しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 AI返信案を3パターン作成';
+      }
+    }
+
+    function clearPostManualForm() {
+      document.getElementById('pmCommentText').value = '';
+      document.getElementById('pmAuthorName').value = '';
+      document.getElementById('postManualResultArea').classList.add('hidden');
+    }
+
+    async function copyManualDraft(textareaId) {
+      const el = document.getElementById(textareaId);
+      const text = (el ? el.value : '').trim();
+      if (!text) {
+        showToast('コピーするテキストが空です。', true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('返信文をクリップボードにコピーしました！');
+      } catch (_) {
+        el.select();
+        document.execCommand('copy');
+        showToast('返信文をコピーしました！');
+      }
+    }
+
+    // --- 最初のコメント予約 ---
     async function generateFirstCommentDraft() {
       const videoTitle = document.getElementById('fcVideoTitle').value.trim();
       const note = document.getElementById('fcNote').value.trim();
