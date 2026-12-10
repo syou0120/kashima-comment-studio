@@ -32,12 +32,11 @@
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 0 16px 64px;
     }
 
-    /* 固定エリア（ヘッダー＋タブ＋折りたたみ絞り込み） */
     .sticky-top {
       position: sticky;
       top: 0;
@@ -156,8 +155,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
+      padding: 8px 13px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -197,6 +196,16 @@
       background: rgba(16, 185, 129, 0.3);
     }
 
+    button.danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    button.danger-btn:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
     .yt-link {
       display: inline-flex;
       align-items: center;
@@ -225,9 +234,9 @@
 
     .tab-btn {
       flex: 1;
-      min-width: 180px;
+      min-width: 165px;
       padding: 9px 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: var(--surface);
     }
 
@@ -321,6 +330,19 @@
       cursor: pointer;
     }
 
+    .batch-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .comment-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -330,17 +352,26 @@
       scroll-margin-top: 175px;
     }
 
+    .comment-item.cat-risk {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.04);
+    }
+
+    .comment-item.cat-hot {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
     .comment-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .source-badge {
+    .source-badge, .replied-badge, .regular-badge, .cat-badge {
       border-radius: 999px;
       padding: 2px 9px;
       font-size: 0.72rem;
@@ -366,13 +397,33 @@
     }
 
     .replied-badge {
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.7rem;
-      font-weight: 700;
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .regular-badge {
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .cat-hot-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .cat-risk-badge {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .cat-normal-badge {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     .video-pill {
@@ -424,6 +475,21 @@
       border-color: var(--blue);
       background: rgba(59, 130, 246, 0.18);
       color: #dbeafe;
+    }
+
+    .revise-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: var(--surface);
     }
 
     .form-grid {
@@ -509,11 +575,38 @@
       font-size: 0.84rem;
       font-weight: 700;
     }
+
+    .report-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .report-box h3 {
+      margin: 12px 0 6px;
+      font-size: 0.95rem;
+      color: #93c5fd;
+    }
+
+    .report-box h3:first-child {
+      margin-top: 0;
+    }
+
+    .report-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .report-box li {
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- 固定エリア（ヘッダー＋タブ＋折りたたみ絞り込み） -->
     <div class="sticky-top">
       <header>
         <div class="brand">
@@ -531,8 +624,9 @@
 
       <div class="tabs">
         <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 動画コメント返信（AI 3案）</button>
-        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント返信作成（コピペ用）</button>
+        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント（コピペ用）</button>
         <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
+        <button id="tabBtnIdeas" class="tab-btn" onclick="switchTab('ideas')">📊 ネタ出し・分析</button>
       </div>
 
       <div id="replyFilterBar">
@@ -549,13 +643,22 @@
         <div id="filterDrawer" class="filter-drawer hidden">
           <div class="toolbar">
             <div class="filter-group">
-              <div style="min-width: 185px;">
+              <div style="min-width: 180px;">
                 <label for="sourceFilter">種別で絞り込み</label>
                 <select id="sourceFilter" onchange="onSourceFilterChange()">
                   <option value="">すべて（通常・Shorts・投稿）</option>
                   <option value="video">🎬 通常動画コメントのみ</option>
                   <option value="short">📱 Shortsコメントのみ</option>
                   <option value="post">📣 投稿コメントのみ</option>
+                </select>
+              </div>
+              <div style="min-width: 165px;">
+                <label for="categoryFilter">AI仕分けで絞り込み</label>
+                <select id="categoryFilter" onchange="renderComments()">
+                  <option value="">すべて</option>
+                  <option value="hot">🔥 熱い感想・高優先</option>
+                  <option value="normal">💬 通常</option>
+                  <option value="risk">⚠️ 荒らし・スパム注意</option>
                 </select>
               </div>
               <div id="videoFilterWrap" style="flex: 1; min-width: 200px;">
@@ -567,6 +670,10 @@
               <label class="checkbox-pill" title="自分が返信済みのコメントを隠します">
                 <input id="unrepliedOnly" type="checkbox" checked onchange="renderComments()" />
                 <span>未返信のみ表示</span>
+              </label>
+              <label class="checkbox-pill" title="2回以上投稿している常連さんだけに絞ります">
+                <input id="regularOnly" type="checkbox" onchange="renderComments()" />
+                <span>⭐ 常連のみ</span>
               </label>
             </div>
           </div>
@@ -593,6 +700,23 @@
 
     <!-- タブ1: 動画・Shortsコメント一覧＆直接返信 -->
     <section id="panelReplies">
+      <div class="batch-bar">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button id="btnBatchDrafts" type="button" onclick="batchGenerateDrafts()">
+            ⚡ 未返信の上位8件を一括AI下書き生成
+          </button>
+          <button id="btnBatchClassify" type="button" onclick="batchClassifyVisibleComments()">
+            🛡️ 表示中コメントをAI仕分け（熱量/危険）
+          </button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span id="batchSelectedCount" class="sub">送信対象: 0件</span>
+          <button id="btnBatchPost" type="button" class="ok-btn" onclick="batchSubmitSelectedReplies()">
+            🚀 チェック済みをまとめて送信
+          </button>
+        </div>
+      </div>
+
       <div id="commentsList"></div>
     </section>
 
@@ -677,17 +801,26 @@
           </div>
           <div>
             <label for="fcVideoInput">動画URL または 動画ID（必須）</label>
-            <input id="fcVideoInput" type="text" placeholder="例: https://youtu.be/xxxx または 11桁のID" />
+            <div style="display:flex; gap:6px;">
+              <input id="fcVideoInput" type="text" placeholder="例: https://youtu.be/xxxx または 11桁のID" />
+              <button id="btnFetchMeta" type="button" onclick="fetchVideoInfoForSchedule()" style="white-space:nowrap;">
+                📥 動画情報取得
+              </button>
+            </div>
           </div>
           <div>
             <label for="fcScheduledAt">投稿予定日時（必須・日本時間）</label>
             <input id="fcScheduledAt" type="datetime-local" />
           </div>
-          <div>
+          <div class="full">
             <label for="fcVideoTitle">動画タイトル（任意・AI案作成に使用）</label>
             <input id="fcVideoTitle" type="text" placeholder="例: 【現地レポ】劇的勝利の瞬間！" />
           </div>
-          <div>
+          <div class="full">
+            <label for="fcVideoDescription">動画概要欄（自動取得または任意・AI案作成に使用）</label>
+            <textarea id="fcVideoDescription" style="min-height: 62px;" placeholder="「📥 動画情報取得」を押すと概要欄が自動で入ります（任意）"></textarea>
+          </div>
+          <div class="full">
             <label for="fcNote">アンケートや問いかけのメモ（任意・AI案作成に使用）</label>
             <input id="fcNote" type="text" placeholder="例: MOMは誰だと思う？コメントで教えてください！" />
           </div>
@@ -715,6 +848,22 @@
         <div id="schedulesList"></div>
       </div>
     </section>
+
+    <!-- タブ4: ネタ出し・分析レポート -->
+    <section id="panelIdeas" class="hidden">
+      <div class="card">
+        <div class="toolbar" style="margin-bottom: 8px;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.05rem;">📊 視聴者コメントから次回ネタ・アンケート抽出</h2>
+            <div class="sub">取得済みの直近コメント全体をGeminiで分析し、話題の選手・アンケート案・次回企画案をまとめます。</div>
+          </div>
+          <button id="btnAnalyzeIdeas" type="button" class="primary" onclick="analyzeCommentsIdeas()">
+            🧠 今すぐコメントを分析
+          </button>
+        </div>
+        <div id="ideasReportArea" class="report-box hidden"></div>
+      </div>
+    </section>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -739,7 +888,7 @@
       el.style.borderColor = isError ? '#ef4444' : '#10b981';
       el.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove('show'), 3600);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 3800);
     }
 
     function toggleSettingsPanel() {
@@ -757,13 +906,19 @@
 
     function updateFilterSummary() {
       const sourceFilter = document.getElementById('sourceFilter').value;
+      const categoryFilter = document.getElementById('categoryFilter').value;
       const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
       const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
+      const regularOnly = document.getElementById('regularOnly').checked;
 
       const parts = [];
       if (sourceFilter === 'video') parts.push('🎬 通常動画');
       else if (sourceFilter === 'short') parts.push('📱 Shorts');
       else if (sourceFilter === 'post') parts.push('📣 投稿');
+
+      if (categoryFilter === 'hot') parts.push('🔥 熱い感想');
+      else if (categoryFilter === 'normal') parts.push('💬 通常');
+      else if (categoryFilter === 'risk') parts.push('⚠️ 注意');
 
       if (filterVideoId) {
         const v = state.videos.find(item => item.videoId === filterVideoId);
@@ -771,6 +926,7 @@
         parts.push(`動画: ${shortTitle}`);
       }
 
+      if (regularOnly) parts.push('⭐ 常連のみ');
       if (unrepliedOnly) parts.push('未返信のみ');
       else parts.push('すべて表示');
 
@@ -812,11 +968,13 @@
       document.getElementById('panelReplies').classList.toggle('hidden', tab !== 'replies');
       document.getElementById('panelPostManual').classList.toggle('hidden', tab !== 'postManual');
       document.getElementById('panelFirstComment').classList.toggle('hidden', tab !== 'firstComment');
+      document.getElementById('panelIdeas').classList.toggle('hidden', tab !== 'ideas');
       document.getElementById('replyFilterBar').classList.toggle('hidden', tab !== 'replies');
 
       document.getElementById('tabBtnReplies').classList.toggle('active', tab === 'replies');
       document.getElementById('tabBtnPostManual').classList.toggle('active', tab === 'postManual');
       document.getElementById('tabBtnFirstComment').classList.toggle('active', tab === 'firstComment');
+      document.getElementById('tabBtnIdeas').classList.toggle('active', tab === 'ideas');
     }
 
     async function apiGet(action = 'dashboard') {
@@ -906,6 +1064,29 @@
       }
     }
 
+    async function fetchVideoInfoForSchedule() {
+      const videoInput = document.getElementById('fcVideoInput').value.trim();
+      if (!videoInput) {
+        showToast('動画URLまたは動画IDを入力してください。', true);
+        return;
+      }
+      const btn = document.getElementById('btnFetchMeta');
+      btn.disabled = true;
+      btn.textContent = '取得中...';
+      try {
+        const res = await apiPost({ action: 'fetchVideoMetadata', videoInput });
+        const meta = res.metadata || {};
+        if (meta.title) document.getElementById('fcVideoTitle').value = meta.title;
+        if (meta.description !== undefined) document.getElementById('fcVideoDescription').value = meta.description;
+        showToast('動画タイトルと概要欄を取得しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📥 動画情報取得';
+      }
+    }
+
     function onSourceFilterChange() {
       const sourceFilter = document.getElementById('sourceFilter').value;
       const videoFilterWrap = document.getElementById('videoFilterWrap');
@@ -957,27 +1138,45 @@
           selectedPersona: 'passionate',
           text: '',
           generating: false,
-          posting: false
+          posting: false,
+          banning: false,
+          selectedForBatch: false,
+          revisionNote: '',
+          category: '',
+          categoryReason: ''
         };
       }
       return state.replyStates[commentId];
     }
 
-    function renderComments() {
-      updateFilterSummary();
-
+    function getFilteredComments() {
       const sourceFilter = document.getElementById('sourceFilter').value;
+      const categoryFilter = document.getElementById('categoryFilter').value;
       const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
       const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
+      const regularOnly = document.getElementById('regularOnly').checked;
 
-      const list = state.comments.filter(c => {
+      return state.comments.filter(c => {
         if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
         if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
         if (sourceFilter === 'short' && (c.sourceType !== 'video' || c.videoFormat !== 'short')) return false;
         if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
         if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
+        if (regularOnly && !c.isRegular) return false;
+        const rs = ensureReplyState(c.topCommentId);
+        if (categoryFilter && rs.category !== categoryFilter) return false;
         return true;
       });
+    }
+
+    function updateBatchSelectedCount() {
+      const count = Object.values(state.replyStates).filter(rs => rs.selectedForBatch && (rs.text || '').trim()).length;
+      document.getElementById('batchSelectedCount').textContent = `送信対象: ${count}件`;
+    }
+
+    function renderComments() {
+      updateFilterSummary();
+      const list = getFilteredComments();
 
       const unrepliedTotal = state.comments.filter(c => !isCommentRepliedByMe(c)).length;
       document.getElementById('commentCountLabel').textContent =
@@ -986,7 +1185,8 @@
       const container = document.getElementById('commentsList');
 
       if (!list.length) {
-        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。「未返信のみ表示」を外すか、「🔄 最新データ読込」を押してみてください。</div>';
+        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。フィルターを変えるか、「🔄 最新データ読込」を押してみてください。</div>';
+        updateBatchSelectedCount();
         return;
       }
 
@@ -1004,9 +1204,25 @@
           badgeHtml = `<span class="source-badge src-short">📱 Shorts</span>`;
         }
 
+        const regularBadgeHtml = c.isRegular
+          ? `<span class="regular-badge">⭐ 常連 (${c.repeatCount}回)</span>`
+          : '';
+
         const repliedBadgeHtml = replied
           ? `<span class="replied-badge">✓ 返信済み</span>`
           : '';
+
+        let catBadgeHtml = '';
+        let itemClass = 'comment-item';
+        if (rs.category === 'hot') {
+          itemClass += ' cat-hot';
+          catBadgeHtml = `<span class="cat-badge cat-hot-badge">🔥 熱い感想${rs.categoryReason ? `: ${escapeHtml(rs.categoryReason)}` : ''}</span>`;
+        } else if (rs.category === 'risk') {
+          itemClass += ' cat-risk';
+          catBadgeHtml = `<span class="cat-badge cat-risk-badge">⚠️ 要注意${rs.categoryReason ? `: ${escapeHtml(rs.categoryReason)}` : ''}</span>`;
+        } else if (rs.category === 'normal') {
+          catBadgeHtml = `<span class="cat-badge cat-normal-badge">💬 通常</span>`;
+        }
 
         const targetLabel = isPost
           ? 'チャンネル投稿（コミュニティ）'
@@ -1035,9 +1251,11 @@
         ` : '';
 
         return `
-          <div class="comment-item" id="cbox_${escapeHtml(c.topCommentId)}">
+          <div class="${itemClass}" id="cbox_${escapeHtml(c.topCommentId)}">
             <div class="comment-meta">
               ${badgeHtml}
+              ${catBadgeHtml}
+              ${regularBadgeHtml}
               ${repliedBadgeHtml}
               <span class="video-pill">${escapeHtml(targetLabel)}</span>
               <a class="yt-link" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
@@ -1046,9 +1264,13 @@
             </div>
             <div class="comment-body">${escapeHtml(c.textOriginal)}</div>
             ${repliesHtml}
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="button" onclick="generateDraftsForComment('${c.topCommentId}')" ${rs.generating ? 'disabled' : ''}>
                 ${rs.generating ? '⏳ AI生成中...' : '🤖 AI返信案を3パターン生成'}
+              </button>
+              <button type="button" class="danger-btn" style="padding:6px 10px; font-size:0.78rem;"
+                onclick="banAuthorFromComment('${c.topCommentId}', '${escapeHtml(c.authorDisplayName)}')" ${rs.banning ? 'disabled' : ''}>
+                ${rs.banning ? '処理中...' : '🚫 チャンネルから非表示'}
               </button>
             </div>
             <div class="draft-box">
@@ -1056,7 +1278,28 @@
               <textarea id="replyText_${escapeHtml(c.topCommentId)}"
                 placeholder="AI案を生成するか、ここに返信文を入力..."
                 oninput="onReplyTextInput('${c.topCommentId}', this.value)">${escapeHtml(rs.text)}</textarea>
-              <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:8px;">
+
+              <div class="revise-row">
+                <span class="sub">リテイク指示:</span>
+                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', 'もう少し短く簡潔に')">✂️ 短く</button>
+                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', '敬語を少し崩して親しみやすく')">😊 親しみやすく</button>
+                <button type="button" class="chip-btn" onclick="applyQuickRevision('${c.topCommentId}', '試合や応援の熱量をさらに高めて')">🔥 熱量UP</button>
+                <input type="text" style="flex:1; min-width:160px; padding:5px 9px; font-size:0.8rem;"
+                  placeholder="自由な修正指示を入力..."
+                  value="${escapeHtml(rs.revisionNote)}"
+                  oninput="onRevisionInput('${c.topCommentId}', this.value)" />
+                <button type="button" style="padding:5px 10px; font-size:0.78rem;"
+                  onclick="generateDraftsForComment('${c.topCommentId}', true)" ${rs.generating ? 'disabled' : ''}>
+                  🔁 この指示で再生成
+                </button>
+              </div>
+
+              <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label class="checkbox-pill" style="height:34px; padding:4px 10px; font-size:0.8rem;">
+                  <input type="checkbox" ${rs.selectedForBatch ? 'checked' : ''}
+                    onchange="toggleBatchSelect('${c.topCommentId}', this.checked)" />
+                  <span>まとめて送信に含める</span>
+                </label>
                 <button type="button" class="primary"
                   onclick="submitReply('${c.topCommentId}', '${escapeHtml(c.targetId)}', '${escapeHtml(c.sourceType)}')"
                   ${rs.posting ? 'disabled' : ''}>
@@ -1067,6 +1310,8 @@
           </div>
         `;
       }).join('');
+
+      updateBatchSelectedCount();
     }
 
     function selectPersona(commentId, persona) {
@@ -1081,9 +1326,27 @@
     function onReplyTextInput(commentId, val) {
       const rs = ensureReplyState(commentId);
       rs.text = val;
+      updateBatchSelectedCount();
     }
 
-    async function generateDraftsForComment(commentId) {
+    function onRevisionInput(commentId, val) {
+      const rs = ensureReplyState(commentId);
+      rs.revisionNote = val;
+    }
+
+    async function applyQuickRevision(commentId, note) {
+      const rs = ensureReplyState(commentId);
+      rs.revisionNote = note;
+      await generateDraftsForComment(commentId, true);
+    }
+
+    function toggleBatchSelect(commentId, checked) {
+      const rs = ensureReplyState(commentId);
+      rs.selectedForBatch = checked;
+      updateBatchSelectedCount();
+    }
+
+    async function generateDraftsForComment(commentId, isRevision = false) {
       const comment = state.comments.find(c => c.topCommentId === commentId);
       if (!comment) return;
       const rs = ensureReplyState(commentId);
@@ -1097,17 +1360,115 @@
           videoTitle: comment.targetTitle,
           authorName: comment.authorDisplayName,
           sourceType: comment.sourceType,
-          videoFormat: comment.videoFormat || 'video'
+          videoFormat: comment.videoFormat || 'video',
+          repeatCount: comment.repeatCount || 1,
+          isRegular: Boolean(comment.isRegular),
+          revisionNote: isRevision ? (rs.revisionNote || '') : '',
+          previousDrafts: isRevision ? rs.drafts : null
         });
-        rs.drafts = res.drafts || {};
+        const d = res.drafts || {};
+        rs.drafts = d;
+        if (d.category) rs.category = d.category;
+        if (d.categoryReason) rs.categoryReason = d.categoryReason;
         const p = rs.selectedPersona || 'passionate';
-        rs.text = rs.drafts[p] || rs.drafts.passionate || rs.drafts.positive || rs.drafts.cool || '';
-        showToast('3パターンの返信案を生成しました！');
+        rs.text = d[p] || d.passionate || d.positive || d.cool || '';
+        showToast(isRevision ? '修正指示を反映して再生成しました！' : '3パターンの返信案を生成しました！');
       } catch (e) {
         showToast(e.message, true);
       } finally {
         rs.generating = false;
         renderComments();
+      }
+    }
+
+    async function batchGenerateDrafts() {
+      const targets = getFilteredComments().filter(c => !isCommentRepliedByMe(c)).slice(0, 8);
+      if (!targets.length) {
+        showToast('一括生成できる未返信コメントがありません。', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnBatchDrafts');
+      btn.disabled = true;
+      btn.textContent = `⏳ 一括生成中 (${targets.length}件)...`;
+
+      try {
+        const res = await apiPost({
+          action: 'batchGenerateReplyDrafts',
+          items: targets.map(c => ({
+            topCommentId: c.topCommentId,
+            commentText: c.textOriginal,
+            videoTitle: c.targetTitle,
+            authorName: c.authorDisplayName,
+            sourceType: c.sourceType,
+            videoFormat: c.videoFormat || 'video',
+            repeatCount: c.repeatCount || 1,
+            isRegular: Boolean(c.isRegular)
+          }))
+        });
+
+        let successCount = 0;
+        for (const r of (res.results || [])) {
+          if (!r.ok || !r.drafts) continue;
+          const rs = ensureReplyState(r.topCommentId);
+          rs.drafts = r.drafts;
+          if (r.drafts.category) rs.category = r.drafts.category;
+          if (r.drafts.categoryReason) rs.categoryReason = r.drafts.categoryReason;
+          const p = rs.selectedPersona || 'passionate';
+          rs.text = r.drafts[p] || r.drafts.passionate || r.drafts.positive || r.drafts.cool || '';
+          if (rs.category !== 'risk' && rs.text) {
+            rs.selectedForBatch = true;
+          }
+          successCount++;
+        }
+
+        renderComments();
+        showToast(`${successCount}件のAI返信案を一括生成しました！内容を確認してまとめて送信できます。`);
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ 未返信の上位8件を一括AI下書き生成';
+      }
+    }
+
+    async function batchClassifyVisibleComments() {
+      const targets = getFilteredComments().slice(0, 30);
+      if (!targets.length) {
+        showToast('判定対象のコメントがありません。', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnBatchClassify');
+      btn.disabled = true;
+      btn.textContent = '⏳ AI仕分け中...';
+
+      try {
+        const res = await apiPost({
+          action: 'batchClassifyComments',
+          items: targets.map(c => ({
+            topCommentId: c.topCommentId,
+            commentText: c.textOriginal,
+            videoTitle: c.targetTitle,
+            authorName: c.authorDisplayName,
+            sourceType: c.sourceType,
+            videoFormat: c.videoFormat || 'video'
+          }))
+        });
+
+        for (const item of (res.classifications || [])) {
+          if (!item.id) continue;
+          const rs = ensureReplyState(item.id);
+          if (item.category) rs.category = item.category;
+          if (item.reason) rs.categoryReason = item.reason;
+        }
+        renderComments();
+        showToast(`${targets.length}件のコメントをAI仕分けしました！`);
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🛡️ 表示中コメントをAI仕分け（熱量/危険）';
       }
     }
 
@@ -1133,6 +1494,7 @@
         });
         showToast('YouTubeに返信を投稿しました！');
         rs.text = '';
+        rs.selectedForBatch = false;
         await loadDashboard();
       } catch (e) {
         showToast(e.message, true);
@@ -1142,6 +1504,90 @@
       }
     }
 
+    async function batchSubmitSelectedReplies() {
+      const payloadList = [];
+      for (const c of state.comments) {
+        const rs = state.replyStates[c.topCommentId];
+        if (!rs || !rs.selectedForBatch) continue;
+        const domArea = document.getElementById(`replyText_${c.topCommentId}`);
+        const text = (domArea ? domArea.value : rs.text || '').trim();
+        if (!text) continue;
+        payloadList.push({
+          parentId: c.topCommentId,
+          targetId: c.targetId,
+          sourceType: c.sourceType,
+          replyText: text,
+          persona: rs.selectedPersona || 'batch'
+        });
+      }
+
+      if (!payloadList.length) {
+        showToast('送信する返信文がチェックされていません。', true);
+        return;
+      }
+
+      if (!confirm(`${payloadList.length}件の返信をYouTubeにまとめて投稿しますか？`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnBatchPost');
+      btn.disabled = true;
+      btn.textContent = `⏳ 送信中 (${payloadList.length}件)...`;
+
+      try {
+        const res = await apiPost({
+          action: 'batchPostReplies',
+          replies: payloadList
+        });
+        const results = res.results || [];
+        const okCount = results.filter(r => r.ok).length;
+        const errCount = results.length - okCount;
+
+        for (const r of results) {
+          if (r.ok && state.replyStates[r.parentId]) {
+            state.replyStates[r.parentId].text = '';
+            state.replyStates[r.parentId].selectedForBatch = false;
+          }
+        }
+
+        await loadDashboard();
+        if (errCount > 0) {
+          showToast(`${okCount}件送信完了、${errCount}件エラーがありました。`, true);
+        } else {
+          showToast(`${okCount}件の返信をまとめて投稿しました！`);
+        }
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 チェック済みをまとめて送信';
+        updateBatchSelectedCount();
+      }
+    }
+
+    async function banAuthorFromComment(commentId, authorName) {
+      const label = authorName ? `「${authorName}」さん` : 'このコメント投稿者';
+      if (!confirm(`${label}をチャンネルから非表示（禁止ユーザー追加・コメント却下）にしますか？\n※ 解除はYouTube Studioの「設定＞コミュニティ＞ユーザー管理」から行えます。`)) {
+        return;
+      }
+
+      const rs = ensureReplyState(commentId);
+      rs.banning = true;
+      renderComments();
+
+      try {
+        await apiPost({ action: 'banCommentAuthor', commentId });
+        showToast(`${label}をチャンネルから非表示にしました。`);
+        await loadDashboard();
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        rs.banning = false;
+        renderComments();
+      }
+    }
+
+    // --- 投稿コメントコピペ用 AI返信案生成 ---
     async function generatePostManualDrafts() {
       const commentText = document.getElementById('pmCommentText').value.trim();
       const postContext = document.getElementById('pmPostContext').value.trim();
@@ -1203,11 +1649,13 @@
       }
     }
 
+    // --- 最初のコメント予約 ---
     async function generateFirstCommentDraft() {
       const videoTitle = document.getElementById('fcVideoTitle').value.trim();
+      const videoDescription = document.getElementById('fcVideoDescription').value.trim();
       const note = document.getElementById('fcNote').value.trim();
-      if (!videoTitle && !note) {
-        showToast('動画タイトルか補足メモを入力してください。', true);
+      if (!videoTitle && !videoDescription && !note) {
+        showToast('動画タイトル・概要欄・補足メモのいずれかを入力してください。', true);
         return;
       }
       try {
@@ -1215,6 +1663,7 @@
         const res = await apiPost({
           action: 'generateFirstCommentDraft',
           videoTitle,
+          videoDescription,
           note
         });
         document.getElementById('fcCommentText').value = res.draft || '';
@@ -1309,6 +1758,51 @@
           </div>
         `;
       }).join('');
+    }
+
+    // --- ネタ出し・分析レポート ---
+    async function analyzeCommentsIdeas() {
+      if (!state.comments.length) {
+        showToast('先に「🔄 最新データ読込」でコメントを取得してください。', true);
+        return;
+      }
+      const btn = document.getElementById('btnAnalyzeIdeas');
+      btn.disabled = true;
+      btn.textContent = '⏳ 分析中...';
+
+      try {
+        const res = await apiPost({
+          action: 'analyzeCommentsForIdeas',
+          comments: state.comments.map(c => ({
+            sourceType: c.sourceType,
+            videoFormat: c.videoFormat,
+            videoTitle: c.targetTitle,
+            textOriginal: c.textOriginal
+          }))
+        });
+
+        const rpt = res.report || {};
+        const area = document.getElementById('ideasReportArea');
+        const renderList = arr => (Array.isArray(arr) && arr.length)
+          ? `<ul>${arr.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`
+          : '<div class="sub">該当なし</div>';
+
+        area.innerHTML = `
+          <h3>🗣️ よく挙がっている選手名・話題・熱量</h3>
+          ${renderList(rpt.highlights)}
+          <h3>🗳️ 次回コミュニティアンケート質問案（3選）</h3>
+          ${renderList(rpt.pollIdeas)}
+          <h3>🎬 次の通常動画・Shorts企画テーマ案（3選）</h3>
+          ${renderList(rpt.videoIdeas)}
+        `;
+        area.classList.remove('hidden');
+        showToast('コメント分析レポートを作成しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🧠 今すぐコメントを分析';
+      }
     }
 
     loadSettings();
