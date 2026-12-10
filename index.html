@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1060px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 0 16px 64px;
     }
@@ -227,16 +227,16 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
-      min-width: 165px;
-      padding: 9px 12px;
-      font-size: 0.86rem;
+      min-width: 145px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
       background: var(--surface);
     }
 
@@ -603,6 +603,122 @@
       margin-bottom: 6px;
       font-size: 0.9rem;
     }
+
+    .shorts-workspace {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .shorts-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viewer-sticky {
+      position: sticky;
+      top: 140px;
+    }
+
+    .viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .slide-916 {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 2px solid #dc2626;
+      background:
+        radial-gradient(circle at top right, rgba(220, 38, 38, 0.38), transparent 55%),
+        linear-gradient(170deg, #1a0c10 0%, #0d1118 55%, #121826 100%);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-top-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #fff;
+      margin: 0 0 6px;
+    }
+
+    .slide-sub {
+      font-size: 0.8rem;
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .rank-row {
+      margin-bottom: 10px;
+    }
+
+    .rank-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .rank-bar-bg {
+      height: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      border-radius: 999px;
+    }
+
+    .slide-quote-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid #ef4444;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #f8fafc;
+    }
+
+    .slide-footer {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -623,10 +739,11 @@
       </header>
 
       <div class="tabs">
-        <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 動画コメント返信（AI 3案）</button>
-        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント（コピペ用）</button>
-        <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
+        <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 コメント返信（AI 3案）</button>
+        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コピペ返信</button>
+        <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 初コメ予約</button>
         <button id="tabBtnIdeas" class="tab-btn" onclick="switchTab('ideas')">📊 ネタ出し・分析</button>
+        <button id="tabBtnShorts" class="tab-btn" onclick="switchTab('shorts')">🎬 Shorts台本・素材</button>
       </div>
 
       <div id="replyFilterBar">
@@ -698,7 +815,6 @@
       </div>
     </section>
 
-    <!-- タブ1: 動画・Shortsコメント一覧＆直接返信 -->
     <section id="panelReplies">
       <div class="batch-bar">
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -720,7 +836,6 @@
       <div id="commentsList"></div>
     </section>
 
-    <!-- タブ2: 投稿（アンケート・コミュニティ）コメント貼り付け AI返信案作成 -->
     <section id="panelPostManual" class="hidden">
       <div class="card">
         <div class="toolbar" style="margin-bottom: 10px;">
@@ -788,7 +903,6 @@
       </div>
     </section>
 
-    <!-- タブ3: 最初のコメント予約 -->
     <section id="panelFirstComment" class="hidden">
       <div class="card">
         <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
@@ -849,7 +963,6 @@
       </div>
     </section>
 
-    <!-- タブ4: ネタ出し・分析レポート -->
     <section id="panelIdeas" class="hidden">
       <div class="card">
         <div class="toolbar" style="margin-bottom: 8px;">
@@ -862,6 +975,98 @@
           </button>
         </div>
         <div id="ideasReportArea" class="report-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="panelShorts" class="hidden">
+      <div class="shorts-workspace">
+        <div>
+          <div class="card">
+            <h2 style="margin: 0 0 8px; font-size: 1.05rem;">🎬 アンケート → Shorts台本・テロップ原稿メーカー</h2>
+            <div class="sub" style="margin-bottom: 12px;">
+              アンケート結果の選択肢・割合・票数を貼り付けると、30〜45秒尺の台本・テロップ原稿と、9:16素材スライドを自動作成します。
+            </div>
+
+            <div class="form-grid">
+              <div class="full">
+                <label for="shPollText">アンケート結果・投票データ（貼り付け）</label>
+                <textarea id="shPollText" style="min-height: 110px;" placeholder="例:&#10;天皇杯 2-0 快勝！MVPアンケート（616票）&#10;吉田湊海 75%&#10;悪天候の中でハードワークした中盤・前線 12%&#10;松村優太 11%&#10;その他 2%"></textarea>
+              </div>
+              <div class="full">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <label for="shCommentsText" style="margin:0;">サポーターコメント・参考の声（任意）</label>
+                  <button type="button" onclick="pullCommentsIntoShorts()" style="padding:4px 9px; font-size:0.75rem;">
+                    📥 取得済みコメントから自動引用
+                  </button>
+                </div>
+                <textarea id="shCommentsText" style="min-height: 76px;" placeholder="コメントを貼り付けるか、「取得済みコメントから自動引用」を押してください"></textarea>
+              </div>
+              <div class="full">
+                <label for="shFocusNote">切り口・補足メモ（任意）</label>
+                <input id="shFocusNote" type="text" placeholder="例: 悪天候＆極寒の中での勝利を讃える熱めトーン" />
+              </div>
+              <div class="full">
+                <button id="btnGenShorts" type="button" class="primary" onclick="generateShortsPackage()">
+                  ✨ Shorts台本・テロップ・素材を一括生成
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="shortsOutputsArea" class="hidden">
+            <div class="card">
+              <div class="manual-draft-head">
+                <span>🎙️ ナレーション台本（30〜45秒尺）</span>
+                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shNarrationOut')">
+                  📋 コピー
+                </button>
+              </div>
+              <textarea id="shNarrationOut" style="min-height: 130px;"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="manual-draft-head">
+                <span>📝 テロップ原稿（行分け・編集ソフト貼付用）</span>
+                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shTelopOut')">
+                  📋 コピー
+                </button>
+              </div>
+              <textarea id="shTelopOut" style="min-height: 150px;"></textarea>
+            </div>
+
+            <div class="card">
+              <div class="manual-draft-head">
+                <span>🎞️ シーン・画像構成メモ</span>
+                <button type="button" class="ok-btn" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyManualDraft('shScenesOut')">
+                  📋 コピー
+                </button>
+              </div>
+              <textarea id="shScenesOut" style="min-height: 110px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card viewer-sticky">
+          <div class="viewer-controls">
+            <div>
+              <h2 style="margin: 0; font-size: 1rem;">📱 9:16 動画素材ビューア</h2>
+              <div class="sub" id="slideStepLabel">スライド 1 / 3（タイトル＆集計）</div>
+            </div>
+            <button type="button" class="ok-btn" style="padding: 6px 10px; font-size: 0.78rem;" onclick="downloadSlidePng()">
+              🖼️ PNG保存
+            </button>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button type="button" style="flex:1; padding:6px 10px; font-size:0.8rem;" onclick="prevSlide()">◀ 前へ</button>
+            <button type="button" style="flex:1; padding:6px 10px; font-size:0.8rem;" onclick="nextSlide()">次へ ▶</button>
+          </div>
+
+          <div id="shortsSlide916" class="slide-916"></div>
+          <div class="note-hint" style="text-align:center;">
+            ※ 画面録画・スクショ・PNG保存でShorts素材として活用できます。
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -879,7 +1084,21 @@
       comments: [],
       schedules: [],
       replyStates: {},
-      filterDrawerOpen: false
+      filterDrawerOpen: false,
+      slideIndex: 0,
+      shortsData: {
+        pollTitle: '鹿Syouチャンネル ファン投票',
+        totalVotesLabel: 'アンケート集計結果',
+        rankings: [
+          { label: '1位 選択肢A', percent: 65, votesLabel: '65%' },
+          { label: '2位 選択肢B', percent: 22, votesLabel: '22%' },
+          { label: '3位 選択肢C', percent: 13, votesLabel: '13%' }
+        ],
+        highlightQuote: '熱い応援と投票ありがとうございます！次の試合も共に闘いましょう！',
+        narrationScript: '「Shorts台本・素材」タブからアンケート結果を貼り付けて「一括生成」を押すと、ここに30〜45秒尺の台本が作成されます。',
+        telopLines: ['【速報】ファン投票結果発表！', '熱いご投票ありがとうございました！'],
+        sceneNotes: ['冒頭: タイトル＆総票数カット', '中盤: ランキングバーを順番に表示', '終盤: サポーターの声＆チャンネル登録誘導']
+      }
     };
 
     function showToast(msg, isError = false) {
@@ -969,12 +1188,18 @@
       document.getElementById('panelPostManual').classList.toggle('hidden', tab !== 'postManual');
       document.getElementById('panelFirstComment').classList.toggle('hidden', tab !== 'firstComment');
       document.getElementById('panelIdeas').classList.toggle('hidden', tab !== 'ideas');
+      document.getElementById('panelShorts').classList.toggle('hidden', tab !== 'shorts');
       document.getElementById('replyFilterBar').classList.toggle('hidden', tab !== 'replies');
 
       document.getElementById('tabBtnReplies').classList.toggle('active', tab === 'replies');
       document.getElementById('tabBtnPostManual').classList.toggle('active', tab === 'postManual');
       document.getElementById('tabBtnFirstComment').classList.toggle('active', tab === 'firstComment');
       document.getElementById('tabBtnIdeas').classList.toggle('active', tab === 'ideas');
+      document.getElementById('tabBtnShorts').classList.toggle('active', tab === 'shorts');
+
+      if (tab === 'shorts') {
+        renderShortsSlide();
+      }
     }
 
     async function apiGet(action = 'dashboard') {
@@ -1587,7 +1812,6 @@
       }
     }
 
-    // --- 投稿コメントコピペ用 AI返信案生成 ---
     async function generatePostManualDrafts() {
       const commentText = document.getElementById('pmCommentText').value.trim();
       const postContext = document.getElementById('pmPostContext').value.trim();
@@ -1649,7 +1873,6 @@
       }
     }
 
-    // --- 最初のコメント予約 ---
     async function generateFirstCommentDraft() {
       const videoTitle = document.getElementById('fcVideoTitle').value.trim();
       const videoDescription = document.getElementById('fcVideoDescription').value.trim();
@@ -1760,7 +1983,6 @@
       }).join('');
     }
 
-    // --- ネタ出し・分析レポート ---
     async function analyzeCommentsIdeas() {
       if (!state.comments.length) {
         showToast('先に「🔄 最新データ読込」でコメントを取得してください。', true);
@@ -1805,8 +2027,217 @@
       }
     }
 
+    function pullCommentsIntoShorts() {
+      if (!state.comments.length) {
+        showToast('先に「🔄 最新データ読込」でコメントを取得してください。', true);
+        return;
+      }
+      const picked = state.comments.slice(0, 12).map(c => `・${c.textOriginal.replace(/\n/g, ' ')}`);
+      document.getElementById('shCommentsText').value = picked.join('\n');
+      showToast('最新コメント12件を引用しました！');
+    }
+
+    async function generateShortsPackage() {
+      const pollRawText = document.getElementById('shPollText').value.trim();
+      const extraComments = document.getElementById('shCommentsText').value.trim();
+      const focusNote = document.getElementById('shFocusNote').value.trim();
+
+      if (!pollRawText && !extraComments) {
+        showToast('アンケート結果または参考コメントを入力してください。', true);
+        return;
+      }
+
+      const btn = document.getElementById('btnGenShorts');
+      btn.disabled = true;
+      btn.textContent = '⏳ 生成中...';
+
+      try {
+        const res = await apiPost({
+          action: 'generateShortsPackage',
+          pollRawText,
+          extraComments,
+          focusNote
+        });
+
+        const pkg = res.shortsPackage || {};
+        state.shortsData = {
+          pollTitle: pkg.pollTitle || '鹿Syouチャンネル 投票結果',
+          totalVotesLabel: pkg.totalVotesLabel || 'ファン投票集計',
+          rankings: Array.isArray(pkg.rankings) && pkg.rankings.length ? pkg.rankings : state.shortsData.rankings,
+          highlightQuote: pkg.highlightQuote || '',
+          narrationScript: pkg.narrationScript || '',
+          telopLines: Array.isArray(pkg.telopLines) ? pkg.telopLines : [],
+          sceneNotes: Array.isArray(pkg.sceneNotes) ? pkg.sceneNotes : []
+        };
+
+        document.getElementById('shNarrationOut').value = state.shortsData.narrationScript;
+        document.getElementById('shTelopOut').value = state.shortsData.telopLines.join('\n');
+        document.getElementById('shScenesOut').value = state.shortsData.sceneNotes.map(n => `・${n}`).join('\n');
+        document.getElementById('shortsOutputsArea').classList.remove('hidden');
+
+        state.slideIndex = 0;
+        renderShortsSlide();
+        showToast('Shorts台本・テロップ原稿と9:16素材を作成しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Shorts台本・テロップ・素材を一括生成';
+      }
+    }
+
+    function prevSlide() {
+      state.slideIndex = (state.slideIndex + 2) % 3;
+      renderShortsSlide();
+    }
+
+    function nextSlide() {
+      state.slideIndex = (state.slideIndex + 1) % 3;
+      renderShortsSlide();
+    }
+
+    function renderShortsSlide() {
+      const sd = state.shortsData;
+      const stepNames = [
+        'スライド 1 / 3（タイトル＆集計）',
+        'スライド 2 / 3（ランキングバー）',
+        'スライド 3 / 3（サポーターの声＆まとめ）'
+      ];
+      document.getElementById('slideStepLabel').textContent = stepNames[state.slideIndex] || stepNames[0];
+
+      const box = document.getElementById('shortsSlide916');
+      if (state.slideIndex === 0) {
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">SHORTS POLL RESULT</div>
+            <div class="slide-title">${escapeHtml(sd.pollTitle)}</div>
+            <div class="slide-sub">${escapeHtml(sd.totalVotesLabel)}</div>
+          </div>
+          <div style="text-align:center; padding: 16px 0;">
+            <div style="font-size: 2.2rem; font-weight: 900; color: #ef4444; letter-spacing: 0.04em;">結果発表</div>
+            <div style="font-size: 0.88rem; color: #e2e8f0; margin-top: 8px;">サポーター投票の注目ポイントをピックアップ！</div>
+          </div>
+          <div class="slide-footer">
+            <span>鹿Syouチャンネル</span>
+            <span>9:16 MATERIAL</span>
+          </div>
+        `;
+      } else if (state.slideIndex === 1) {
+        const rowsHtml = (sd.rankings || []).slice(0, 5).map((r, idx) => {
+          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
+          return `
+            <div class="rank-row">
+              <div class="rank-row-head">
+                <span>${idx + 1}. ${escapeHtml(r.label)}</span>
+                <span>${escapeHtml(r.votesLabel || pct + '%')}</span>
+              </div>
+              <div class="rank-bar-bg">
+                <div class="rank-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">RANKING</div>
+            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
+          </div>
+          <div style="margin: 10px 0;">
+            ${rowsHtml}
+          </div>
+          <div class="slide-footer">
+            <span>${escapeHtml(sd.totalVotesLabel)}</span>
+            <span>2 / 3</span>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">SUPPORTER VOICE</div>
+            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
+          </div>
+          <div class="slide-quote-box">
+            「${escapeHtml(sd.highlightQuote || '熱いご投票ありがとうございます！')}」
+          </div>
+          <div class="slide-footer">
+            <span>鹿Syouチャンネル</span>
+            <span>3 / 3</span>
+          </div>
+        `;
+      }
+    }
+
+    function downloadSlidePng() {
+      const sd = state.shortsData;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+      grad.addColorStop(0, '#240b12');
+      grad.addColorStop(0.55, '#0d1118');
+      grad.addColorStop(1, '#151d2e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, 1032, 1872);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(84, 130, 320, 56);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('鹿Syouチャンネル', 104, 168);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 58px sans-serif';
+      ctx.fillText((sd.pollTitle || '投票結果').slice(0, 18), 84, 270);
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(sd.totalVotesLabel || '', 84, 330);
+
+      if (state.slideIndex === 0) {
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 110px sans-serif';
+        ctx.fillText('投票結果まとめ', 84, 920);
+      } else if (state.slideIndex === 1) {
+        let y = 460;
+        (sd.rankings || []).slice(0, 5).forEach((r, idx) => {
+          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 36px sans-serif';
+          ctx.fillText(`${idx + 1}. ${r.label} (${r.votesLabel || pct + '%'})`, 84, y);
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(84, y + 20, 912, 36);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(84, y + 20, Math.round(912 * (pct / 100)), 36);
+          y += 170;
+        });
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(84, 720, 912, 340);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(84, 720, 16, 340);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 42px sans-serif';
+        ctx.fillText((sd.highlightQuote || '').slice(0, 22), 130, 860);
+        ctx.fillText((sd.highlightQuote || '').slice(22, 44), 130, 920);
+      }
+
+      const link = document.createElement('a');
+      link.download = `kashima_shorts_slide_${state.slideIndex + 1}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('9:16 PNG画像を保存しました！');
+    }
+
     loadSettings();
     updateFilterSummary();
+    renderShortsSlide();
     const nowPlus1h = new Date(Date.now() + 60 * 60 * 1000);
     nowPlus1h.setMinutes(nowPlus1h.getMinutes() - nowPlus1h.getTimezoneOffset());
     document.getElementById('fcScheduledAt').value = nowPlus1h.toISOString().slice(0, 16);
