@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鹿Syouチャンネル｜コメント返信＆初コメ予約管理</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #181e29;
+      --surface-2: #202837;
+      --border: #2d3748;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: rgba(220, 38, 38, 0.14);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --blue: #3b82f6;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626, #7f1d1d);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .conn-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .conn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #64748b;
+      background: #283244;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fecaca;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .comment-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .comment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .video-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+    }
+
+    .comment-body {
+      white-space: pre-wrap;
+      margin: 6px 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .existing-replies {
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 3px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .draft-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .persona-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .persona-btn {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .persona-btn.active {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.18);
+      color: #dbeafe;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .schedule-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .st-PENDING { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .st-SENT { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .st-ERROR { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .st-CANCELLED { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      max-width: 420px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      font-size: 0.88rem;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .note-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">鹿</div>
+        <div>
+          <h1>鹿Syouチャンネル コメント管理</h1>
+          <div class="sub" id="channelInfo">未接続（右の「読み込み」を押してください）</div>
+        </div>
+      </div>
+      <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
+    </header>
+
+    <!-- 接続設定 -->
+    <section class="card">
+      <div class="conn-grid">
+        <div>
+          <label for="gasUrl">GAS Webアプリ URL</label>
+          <input id="gasUrl" type="text" value="https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec" />
+        </div>
+        <div>
+          <label for="adminToken">合言葉（ADMIN_TOKEN）</label>
+          <input id="adminToken" type="password" value="51312113Syou" />
+        </div>
+        <button onclick="saveSettings()">💾 設定保存</button>
+      </div>
+      <div class="note-hint">
+        ※ GAS Webアプリは CORS 制限回避のため <code>text/plain</code> 経由で POST 送信します。
+      </div>
+    </section>
+
+    <!-- メインタブ -->
+    <div class="tabs">
+      <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 コメント返信（AI 3案）</button>
+      <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
+    </div>
+
+    <!-- タブ①：コメント返信 -->
+    <section id="panelReplies">
+      <div class="toolbar">
+        <div style="flex: 1; min-width: 220px;">
+          <label for="videoFilter">対象動画で絞り込み</label>
+          <select id="videoFilter" onchange="renderComments()">
+            <option value="">すべての最新動画</option>
+          </select>
+        </div>
+        <div class="sub" id="commentCountLabel">コメント 0件</div>
+      </div>
+      <div id="commentsList"></div>
+    </section>
+
+    <!-- タブ②：最初のコメント予約 -->
+    <section id="panelFirstComment" class="hidden">
+      <div class="card">
+        <h2 style="margin: 0 0 12px; font-size: 1.05rem;">新規予約を追加</h2>
+        <div class="form-grid">
+          <div>
+            <label for="fcVideoInput">動画URL または 動画ID（必須）</label>
+            <input id="fcVideoInput" type="text" placeholder="例: https://youtu.be/xxxx または 11桁のID" />
+          </div>
+          <div>
+            <label for="fcScheduledAt">投稿予定日時（必須・日本時間）</label>
+            <input id="fcScheduledAt" type="datetime-local" />
+          </div>
+          <div>
+            <label for="fcVideoTitle">動画タイトル（任意・AI案作成に使用）</label>
+            <input id="fcVideoTitle" type="text" placeholder="例: 【現地レポ】劇的勝利の瞬間！" />
+          </div>
+          <div>
+            <label for="fcNote">アンケートや問いかけのメモ（任意・AI案作成に使用）</label>
+            <input id="fcNote" type="text" placeholder="例: MOMは誰だと思う？コメントで教えてください！" />
+          </div>
+          <div class="full">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label for="fcCommentText" style="margin:0;">投稿する最初のコメント本文（必須）</label>
+              <button type="button" onclick="generateFirstCommentDraft()" style="padding:5px 10px; font-size:0.78rem;">
+                ✨ AIで最初のコメント案を作成
+              </button>
+            </div>
+            <textarea id="fcCommentText" placeholder="動画公開後に投稿したいコメントを入力してください"></textarea>
+          </div>
+          <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="primary" onclick="createSchedule()">📌 予約を登録</button>
+            <button type="button" onclick="runSchedulerNow()">⚡ 今すぐ期限到来キューを実行</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:8px;">
+          <h2 style="margin: 0; font-size: 1.05rem;">予約キュー一覧</h2>
+          <button type="button" onclick="refreshSchedulesOnly()">↻ 予約一覧更新</button>
+        </div>
+        <div id="schedulesList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'syou_yt_admin_config_v1';
+
+    let state = {
+      channel: null,
+      videos: [],
+      comments: [],
+      schedules: [],
+      // commentId -> { drafts: { passionate, positive, cool }, selectedPersona: 'passionate'|'positive'|'cool', text: '', generating: false, posting: false }
+      replyStates: {}
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? '#ef4444' : '#10b981';
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function getConfig() {
+      const url = document.getElementById('gasUrl').value.trim();
+      const token = document.getElementById('adminToken').value.trim();
+      if (!url) throw new Error('GAS Webアプリ URL を入力してください。');
+      if (!token) throw new Error('合言葉（ADMIN_TOKEN）を入力してください。');
+      return { url, token };
+    }
+
+    function saveSettings() {
+      try {
+        const cfg = getConfig();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        showToast('接続設定を保存しました');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.url) document.getElementById('gasUrl').value = parsed.url;
+        if (parsed.token) document.getElementById('adminToken').value = parsed.token;
+      } catch (_) {}
+    }
+
+    function switchTab(tab) {
+      const isReplies = tab === 'replies';
+      document.getElementById('panelReplies').classList.toggle('hidden', !isReplies);
+      document.getElementById('panelFirstComment').classList.toggle('hidden', isReplies);
+      document.getElementById('tabBtnReplies').classList.toggle('active', isReplies);
+      document.getElementById('tabBtnFirstComment').classList.toggle('active', !isReplies);
+    }
+
+    async function apiGet(action = 'dashboard') {
+      const { url, token } = getConfig();
+      const sep = url.includes('?') ? '&' : '?';
+      const endpoint = `${url}${sep}action=${encodeURIComponent(action)}&token=${encodeURIComponent(token)}`;
+      const res = await fetch(endpoint);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'GET通信エラー');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      const { url, token } = getConfig();
+      // text/plain を使うことで GAS Webアプリへの CORS プリフライト問題を回避
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'POST通信エラー');
+      return data;
+    }
+
+    async function loadDashboard() {
+      const btn = document.getElementById('btnReload');
+      btn.disabled = true;
+      try {
+        const data = await apiGet('dashboard');
+        state.channel = data.channel;
+        state.videos = data.videos || [];
+        state.comments = data.comments || [];
+        state.schedules = data.schedules || [];
+
+        document.getElementById('channelInfo').textContent =
+          `接続中: ${state.channel?.title || ''} (${state.channel?.channelId || ''})`;
+
+        populateVideoFilter();
+        renderComments();
+        renderSchedules();
+        showToast(`読み込み完了（コメント ${state.comments.length}件 / 予約 ${state.schedules.length}件）`);
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function populateVideoFilter() {
+      const select = document.getElementById('videoFilter');
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">すべての最新動画</option>';
+      state.videos.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.videoId;
+        opt.textContent = v.title;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function ensureReplyState(commentId) {
+      if (!state.replyStates[commentId]) {
+        state.replyStates[commentId] = {
+          drafts: null,
+          selectedPersona: 'passionate',
+          text: '',
+          generating: false,
+          posting: false
+        };
+      }
+      return state.replyStates[commentId];
+    }
+
+    function renderComments() {
+      const filterVideoId = document.getElementById('videoFilter').value;
+      const list = filterVideoId
+        ? state.comments.filter(c => c.videoId === filterVideoId)
+        : state.comments;
+
+      document.getElementById('commentCountLabel').textContent = `コメント ${list.length}件`;
+      const container = document.getElementById('commentsList');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="card sub">表示できるコメントがありません。「🔄 最新データ読込」を押してみてください。</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(c => {
+        const rs = ensureReplyState(c.topCommentId);
+        const repliesHtml = (c.replies && c.replies.length)
+          ? `<div class="existing-replies">
+               <strong>既存の返信 (${c.replies.length}件):</strong><br/>
+               ${c.replies.map(r => `<div>・<b>${escapeHtml(r.authorDisplayName)}</b>: ${escapeHtml(r.textOriginal)}</div>`).join('')}
+             </div>`
+          : '';
+
+        const personaButtons = rs.drafts ? `
+          <div class="persona-tabs">
+            <button type="button" class="persona-btn ${rs.selectedPersona === 'passionate' ? 'active' : ''}"
+              onclick="selectPersona('${c.topCommentId}', 'passionate')">🔥 熱意爆発</button>
+            <button type="button" class="persona-btn ${rs.selectedPersona === 'positive' ? 'active' : ''}"
+              onclick="selectPersona('${c.topCommentId}', 'positive')">☀️ ポジティブ</button>
+            <button type="button" class="persona-btn ${rs.selectedPersona === 'cool' ? 'active' : ''}"
+              onclick="selectPersona('${c.topCommentId}', 'cool')">🧊 クール</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="comment-item" id="cbox_${escapeHtml(c.topCommentId)}">
+            <div class="comment-meta">
+              <span class="video-pill">${escapeHtml(c.videoTitle)}</span>
+              <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
+              <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
+            </div>
+            <div class="comment-body">${escapeHtml(c.textOriginal)}</div>
+            ${repliesHtml}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="generateDraftsForComment('${c.topCommentId}')" ${rs.generating ? 'disabled' : ''}>
+                ${rs.generating ? '⏳ AI生成中...' : '🤖 AI返信案を3パターン生成'}
+              </button>
+            </div>
+            <div class="draft-box">
+              ${personaButtons}
+              <textarea id="replyText_${escapeHtml(c.topCommentId)}"
+                placeholder="AI案を生成するか、ここに返信文を入力..."
+                oninput="onReplyTextInput('${c.topCommentId}', this.value)">${escapeHtml(rs.text)}</textarea>
+              <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="primary"
+                  onclick="submitReply('${c.topCommentId}', '${c.videoId}')"
+                  ${rs.posting ? 'disabled' : ''}>
+                  ${rs.posting ? '送信中...' : '🚀 返信を投稿'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPersona(commentId, persona) {
+      const rs = ensureReplyState(commentId);
+      rs.selectedPersona = persona;
+      if (rs.drafts && rs.drafts[persona]) {
+        rs.text = rs.drafts[persona];
+      }
+      renderComments();
+    }
+
+    function onReplyTextInput(commentId, val) {
+      const rs = ensureReplyState(commentId);
+      rs.text = val;
+    }
+
+    async function generateDraftsForComment(commentId) {
+      const comment = state.comments.find(c => c.topCommentId === commentId);
+      if (!comment) return;
+      const rs = ensureReplyState(commentId);
+      rs.generating = true;
+      renderComments();
+
+      try {
+        const res = await apiPost({
+          action: 'generateReplyDrafts',
+          commentText: comment.textOriginal,
+          videoTitle: comment.videoTitle,
+          authorName: comment.authorDisplayName
+        });
+        rs.drafts = res.drafts || {};
+        const p = rs.selectedPersona || 'passionate';
+        rs.text = rs.drafts[p] || rs.drafts.passionate || rs.drafts.positive || rs.drafts.cool || '';
+        showToast('3パターンの返信案を生成しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        rs.generating = false;
+        renderComments();
+      }
+    }
+
+    async function submitReply(parentId, videoId) {
+      const rs = ensureReplyState(parentId);
+      const textarea = document.getElementById(`replyText_${parentId}`);
+      const replyText = (textarea ? textarea.value : rs.text || '').trim();
+      if (!replyText) {
+        showToast('返信文を入力してください。', true);
+        return;
+      }
+
+      rs.posting = true;
+      renderComments();
+      try {
+        await apiPost({
+          action: 'postReply',
+          parentId,
+          videoId,
+          replyText,
+          persona: rs.selectedPersona || 'manual'
+        });
+        showToast('YouTubeに返信を投稿しました！');
+        rs.text = '';
+        await loadDashboard();
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        rs.posting = false;
+        renderComments();
+      }
+    }
+
+    async function generateFirstCommentDraft() {
+      const videoTitle = document.getElementById('fcVideoTitle').value.trim();
+      const note = document.getElementById('fcNote').value.trim();
+      if (!videoTitle && !note) {
+        showToast('動画タイトルか補足メモを入力してください。', true);
+        return;
+      }
+      try {
+        showToast('最初のコメント案を作成中...');
+        const res = await apiPost({
+          action: 'generateFirstCommentDraft',
+          videoTitle,
+          note
+        });
+        document.getElementById('fcCommentText').value = res.draft || '';
+        showToast('最初のコメント案を作成しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function createSchedule() {
+      const videoInput = document.getElementById('fcVideoInput').value.trim();
+      const scheduledAt = document.getElementById('fcScheduledAt').value;
+      const videoTitle = document.getElementById('fcVideoTitle').value.trim();
+      const commentText = document.getElementById('fcCommentText').value.trim();
+
+      if (!videoInput || !scheduledAt || !commentText) {
+        showToast('動画URL/ID・投稿予定日時・コメント本文は必須です。', true);
+        return;
+      }
+
+      try {
+        await apiPost({
+          action: 'addSchedule',
+          videoUrl: videoInput,
+          scheduledAt,
+          videoTitle,
+          commentText
+        });
+        showToast('最初のコメント予約を登録しました！');
+        document.getElementById('fcCommentText').value = '';
+        await refreshSchedulesOnly();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function cancelSchedule(id) {
+      try {
+        await apiPost({ action: 'cancelSchedule', id });
+        showToast('予約をキャンセルしました。');
+        await refreshSchedulesOnly();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function runSchedulerNow() {
+      try {
+        const res = await apiPost({ action: 'runSchedulerNow' });
+        state.schedules = res.schedules || [];
+        renderSchedules();
+        showToast('キュー処理を実行しました！');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function refreshSchedulesOnly() {
+      try {
+        const res = await apiGet('schedules');
+        state.schedules = res.schedules || [];
+        renderSchedules();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderSchedules() {
+      const container = document.getElementById('schedulesList');
+      if (!state.schedules.length) {
+        container.innerHTML = '<div class="sub">予約データはまだありません。</div>';
+        return;
+      }
+
+      container.innerHTML = state.schedules.map(s => {
+        const status = s.status || 'PENDING';
+        const schedStr = s.scheduled_at_iso ? new Date(s.scheduled_at_iso).toLocaleString('ja-JP') : '-';
+        const canCancel = status === 'PENDING';
+        return `
+          <div class="schedule-card">
+            <div class="comment-meta">
+              <span class="status-badge st-${escapeHtml(status)}">${escapeHtml(status)}</span>
+              <span>予定: <strong>${escapeHtml(schedStr)}</strong></span>
+              <span>動画ID: <code>${escapeHtml(s.video_id)}</code></span>
+              ${s.video_title ? `<span class="video-pill">${escapeHtml(s.video_title)}</span>` : ''}
+            </div>
+            <div class="comment-body" style="margin:6px 0;">${escapeHtml(s.comment_text)}</div>
+            ${s.error_message ? `<div style="color:#fca5a5; font-size:0.78rem;">エラー: ${escapeHtml(s.error_message)}</div>` : ''}
+            ${canCancel ? `<button type="button" onclick="cancelSchedule('${escapeHtml(s.id)}')" style="padding:5px 10px; font-size:0.78rem; margin-top:6px;">キャンセル</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 初期設定
+    loadSettings();
+    const nowPlus1h = new Date(Date.now() + 60 * 60 * 1000);
+    nowPlus1h.setMinutes(nowPlus1h.getMinutes() - nowPlus1h.getTimezoneOffset());
+    document.getElementById('fcScheduledAt').value = nowPlus1h.toISOString().slice(0, 16);
+  </script>
+</body>
+</html>
