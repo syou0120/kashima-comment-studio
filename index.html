@@ -211,7 +211,30 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+      align-items: end;
       flex: 1;
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      height: 39px;
+    }
+
+    .checkbox-pill input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     .comment-item {
@@ -249,6 +272,16 @@
       background: rgba(59, 130, 246, 0.2);
       color: #bfdbfe;
       border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .replied-badge {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
     }
 
     .video-pill {
@@ -386,7 +419,6 @@
       </div>
     </header>
 
-    <!-- 普段は折りたたむ接続設定 -->
     <section id="settingsPanel" class="card hidden">
       <div class="conn-grid">
         <div>
@@ -412,22 +444,26 @@
     <section id="panelReplies">
       <div class="toolbar">
         <div class="filter-group">
-          <div style="min-width: 170px;">
+          <div style="min-width: 165px;">
             <label for="sourceFilter">種別で絞り込み</label>
             <select id="sourceFilter" onchange="onSourceFilterChange()">
               <option value="">すべて（動画＋投稿）</option>
-              <option value="post">📣 投稿コメントのみ</option>
               <option value="video">🎬 動画コメントのみ</option>
+              <option value="post">📣 投稿コメントのみ</option>
             </select>
           </div>
-          <div id="videoFilterWrap" style="flex: 1; min-width: 210px;">
+          <div id="videoFilterWrap" style="flex: 1; min-width: 200px;">
             <label for="videoFilter">対象動画で絞り込み</label>
             <select id="videoFilter" onchange="renderComments()">
               <option value="">すべての最新動画</option>
             </select>
           </div>
+          <label class="checkbox-pill" title="自分が返信済みのコメントを隠します">
+            <input id="unrepliedOnly" type="checkbox" checked onchange="renderComments()" />
+            <span>未返信のみ表示</span>
+          </label>
         </div>
-        <div class="sub" id="commentCountLabel">コメント 0件</div>
+        <div class="sub" id="commentCountLabel">表示 0件 / 全 0件</div>
       </div>
       <div id="commentsList"></div>
     </section>
@@ -598,12 +634,10 @@
     }
 
     function populateVideoSelects() {
-      // コメント絞り込み用
       const filterSelect = document.getElementById('videoFilter');
       const currentFilterVal = filterSelect.value;
       filterSelect.innerHTML = '<option value="">すべての最新動画</option>';
 
-      // 最初のコメント予約用
       const scheduleSelect = document.getElementById('fcVideoSelect');
       const currentScheduleVal = scheduleSelect.value;
       scheduleSelect.innerHTML = '<option value="">-- 最新動画から選ぶ（または下で直接入力） --</option>';
@@ -644,13 +678,22 @@
       const videoFilter = document.getElementById('videoFilter');
 
       if (sourceFilter === 'post') {
-        // 投稿コメントのみ選択時は、動画絞り込みをリセットして隠す
         videoFilter.value = '';
         videoFilterWrap.classList.add('hidden');
       } else {
         videoFilterWrap.classList.remove('hidden');
       }
       renderComments();
+    }
+
+    function isCommentRepliedByMe(comment) {
+      if (typeof comment.hasOwnReply === 'boolean') return comment.hasOwnReply;
+      const myId = state.channel?.channelId || '';
+      const myTitle = state.channel?.title || '';
+      return (comment.replies || []).some(r =>
+        (myId && r.authorChannelId && r.authorChannelId === myId) ||
+        (myTitle && r.authorDisplayName && r.authorDisplayName === myTitle)
+      );
     }
 
     function escapeHtml(str) {
@@ -677,29 +720,38 @@
     function renderComments() {
       const sourceFilter = document.getElementById('sourceFilter').value;
       const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
+      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
 
       const list = state.comments.filter(c => {
         if (sourceFilter && c.sourceType !== sourceFilter) return false;
-        if (filterVideoId) {
-          if (c.sourceType !== 'video' || c.targetId !== filterVideoId) return false;
-        }
+        if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
+        if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
         return true;
       });
 
-      document.getElementById('commentCountLabel').textContent = `コメント ${list.length}件`;
+      const unrepliedTotal = state.comments.filter(c => !isCommentRepliedByMe(c)).length;
+      document.getElementById('commentCountLabel').textContent =
+        `表示 ${list.length}件 / 未返信 ${unrepliedTotal}件 / 全 ${state.comments.length}件`;
+
       const container = document.getElementById('commentsList');
 
       if (!list.length) {
-        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。「🔄 最新データ読込」を押してみてください。</div>';
+        container.innerHTML = '<div class="card sub">条件に合うコメントがありません。「未返信のみ表示」を外すか、「🔄 最新データ読込」を押してみてください。</div>';
         return;
       }
 
       container.innerHTML = list.map(c => {
         const rs = ensureReplyState(c.topCommentId);
         const isPost = c.sourceType === 'post';
+        const replied = isCommentRepliedByMe(c);
+
         const badgeHtml = isPost
           ? `<span class="source-badge src-post">📣 投稿コメント</span>`
           : `<span class="source-badge src-video">🎬 動画コメント</span>`;
+
+        const repliedBadgeHtml = replied
+          ? `<span class="replied-badge">✓ 返信済み</span>`
+          : '';
 
         const repliesHtml = (c.replies && c.replies.length)
           ? `<div class="existing-replies">
@@ -723,6 +775,7 @@
           <div class="comment-item" id="cbox_${escapeHtml(c.topCommentId)}">
             <div class="comment-meta">
               ${badgeHtml}
+              ${repliedBadgeHtml}
               <span class="video-pill">${escapeHtml(c.targetTitle)}</span>
               <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
               <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
