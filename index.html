@@ -34,7 +34,19 @@
     .container {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 20px 16px 64px;
+      padding: 0 16px 64px;
+    }
+
+    /* 画像指定の上部エリアを画面上部に固定 */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 19, 26, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 14px 0 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
 
     header {
@@ -43,7 +55,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .brand {
@@ -119,8 +131,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.88rem;
       font-family: inherit;
     }
 
@@ -144,7 +156,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 14px;
+      padding: 8px 14px;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
@@ -207,15 +219,15 @@
     .tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
       flex: 1;
       min-width: 180px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
+      padding: 10px 14px;
+      font-size: 0.9rem;
       background: var(--surface);
     }
 
@@ -235,7 +247,6 @@
       gap: 10px;
       align-items: end;
       justify-content: space-between;
-      margin-bottom: 14px;
     }
 
     .filter-group {
@@ -253,12 +264,12 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-size: 0.84rem;
       color: var(--text);
       cursor: pointer;
       user-select: none;
-      height: 39px;
+      height: 37px;
     }
 
     .checkbox-pill input[type="checkbox"] {
@@ -274,6 +285,7 @@
       border-radius: var(--radius);
       padding: 14px 16px;
       margin-bottom: 12px;
+      scroll-margin-top: 210px;
     }
 
     .comment-meta {
@@ -459,46 +471,29 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-badge">鹿</div>
-        <div>
-          <h1>鹿Syouチャンネル コメント管理</h1>
-          <div class="sub" id="channelInfo">未接続（「最新データ読込」を押してください）</div>
+    <!-- 固定エリア（ヘッダー＋タブ＋絞り込みバー） -->
+    <div class="sticky-top">
+      <header>
+        <div class="brand">
+          <div class="brand-badge">鹿</div>
+          <div>
+            <h1>鹿Syouチャンネル コメント管理</h1>
+            <div class="sub" id="channelInfo">未接続（「最新データ読込」を押してください）</div>
+          </div>
         </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" onclick="toggleSettingsPanel()">⚙️ 接続設定</button>
-        <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
-      </div>
-    </header>
-
-    <section id="settingsPanel" class="card hidden">
-      <div class="conn-grid">
-        <div>
-          <label for="gasUrl">GAS Webアプリ URL</label>
-          <input id="gasUrl" type="text" value="https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec" />
+        <div class="header-actions">
+          <button type="button" onclick="toggleSettingsPanel()">⚙️ 接続設定</button>
+          <button id="btnReload" class="primary" onclick="loadDashboard()">🔄 最新データ読込</button>
         </div>
-        <div>
-          <label for="adminToken">合言葉（ADMIN_TOKEN）</label>
-          <input id="adminToken" type="password" value="51312113Syou" />
-        </div>
-        <button onclick="saveSettings()">💾 設定保存</button>
-      </div>
-      <div class="note-hint">
-        ※ 初期値が組み込まれているため、変更しない場合は普段非表示のままで大丈夫です。
-      </div>
-    </section>
+      </header>
 
-    <div class="tabs">
-      <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 動画コメント返信（AI 3案）</button>
-      <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント返信作成（コピペ用）</button>
-      <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
-    </div>
+      <div class="tabs">
+        <button id="tabBtnReplies" class="tab-btn active" onclick="switchTab('replies')">💬 動画コメント返信（AI 3案）</button>
+        <button id="tabBtnPostManual" class="tab-btn" onclick="switchTab('postManual')">📣 投稿コメント返信作成（コピペ用）</button>
+        <button id="tabBtnFirstComment" class="tab-btn" onclick="switchTab('firstComment')">⏱️ 最初のコメント予約</button>
+      </div>
 
-    <!-- タブ1: 動画・Shortsコメント一覧＆直接返信 -->
-    <section id="panelReplies">
-      <div class="toolbar">
+      <div id="replyFilterBar" class="toolbar">
         <div class="filter-group">
           <div style="min-width: 185px;">
             <label for="sourceFilter">種別で絞り込み</label>
@@ -522,6 +517,27 @@
         </div>
         <div class="sub" id="commentCountLabel">表示 0件 / 全 0件</div>
       </div>
+    </div>
+
+    <section id="settingsPanel" class="card hidden">
+      <div class="conn-grid">
+        <div>
+          <label for="gasUrl">GAS Webアプリ URL</label>
+          <input id="gasUrl" type="text" value="https://script.google.com/macros/s/AKfycbwaog4SJ7emm4-K5vsAcGviWIMLR6Cy5o5ZwyAA-ACoG_cYmnv2kfhDmbq-OhVwmOCK/exec" />
+        </div>
+        <div>
+          <label for="adminToken">合言葉（ADMIN_TOKEN）</label>
+          <input id="adminToken" type="password" value="51312113Syou" />
+        </div>
+        <button onclick="saveSettings()">💾 設定保存</button>
+      </div>
+      <div class="note-hint">
+        ※ 初期値が組み込まれているため、変更しない場合は普段非表示のままで大丈夫です。
+      </div>
+    </section>
+
+    <!-- タブ1: 動画・Shortsコメント一覧＆直接返信 -->
+    <section id="panelReplies">
       <div id="commentsList"></div>
     </section>
 
@@ -709,6 +725,7 @@
       document.getElementById('panelReplies').classList.toggle('hidden', tab !== 'replies');
       document.getElementById('panelPostManual').classList.toggle('hidden', tab !== 'postManual');
       document.getElementById('panelFirstComment').classList.toggle('hidden', tab !== 'firstComment');
+      document.getElementById('replyFilterBar').classList.toggle('hidden', tab !== 'replies');
 
       document.getElementById('tabBtnReplies').classList.toggle('active', tab === 'replies');
       document.getElementById('tabBtnPostManual').classList.toggle('active', tab === 'postManual');
@@ -1036,7 +1053,6 @@
       }
     }
 
-    // --- 投稿コメントコピペ用 AI返信案生成 ---
     async function generatePostManualDrafts() {
       const commentText = document.getElementById('pmCommentText').value.trim();
       const postContext = document.getElementById('pmPostContext').value.trim();
@@ -1098,7 +1114,6 @@
       }
     }
 
-    // --- 最初のコメント予約 ---
     async function generateFirstCommentDraft() {
       const videoTitle = document.getElementById('fcVideoTitle').value.trim();
       const note = document.getElementById('fcNote').value.trim();
