@@ -2394,9 +2394,12 @@
         'スライド 2 / 3（ランキングバー）',
         'スライド 3 / 3（サポーターの声＆まとめ）'
       ];
-      document.getElementById('slideStepLabel').textContent = stepNames[state.slideIndex] || stepNames[0];
-
+    const stepLabel = document.getElementById('slideStepLabel');
+if (stepLabel) {
+  stepLabel.textContent = stepNames[state.slideIndex] || stepNames[0];
+}
       const box = document.getElementById('shortsSlide916');
+      if (!box) return;
       if (state.slideIndex === 0) {
         box.innerHTML = `
           <div>
