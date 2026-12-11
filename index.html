@@ -1606,27 +1606,7 @@
       );
     }
 
-    function getFilteredComments() {
-      const sourceFilter = document.getElementById('sourceFilter').value;
-      const categoryFilter = document.getElementById('categoryFilter').value;
-      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
-      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
-      const regularOnly = document.getElementById('regularOnly').checked;
-      const hideMyComments = document.getElementById('hideMyComments')?.checked ?? true;
 
-      return state.comments.filter(c => {
-        if (hideMyComments && isCommentByMe(c)) return false;
-        if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
-        if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
-        if (sourceFilter === 'short' && (c.sourceType !== 'video' || c.videoFormat !== 'short')) return false;
-        if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
-        if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
-        if (regularOnly && !c.isRegular) return false;
-        const rs = ensureReplyState(c.topCommentId);
-        if (categoryFilter && rs.category !== categoryFilter) return false;
-        return true;
-      });
-    }
 
     
     function getCommentTargetUrl(comment) {
