@@ -1592,10 +1592,15 @@
 
     function isCommentByMe(comment) {
       const myId = state.channel?.channelId || '';
-      const myTitle = state.channel?.title || '';
+      const myTitle = (state.channel?.title || '').trim();
+      const authorId = (comment.authorChannelId || '').trim();
+      const authorName = (comment.authorDisplayName || '').trim();
+      const normalizedAuthor = authorName.replace(/^@/, '').toLowerCase();
+
       return Boolean(
-        (myId && comment.authorChannelId && comment.authorChannelId === myId) ||
-        (myTitle && comment.authorDisplayName && comment.authorDisplayName === myTitle)
+        (myId && authorId && authorId === myId) ||
+        (myTitle && authorName && authorName === myTitle) ||
+        normalizedAuthor === 'syou0120'
       );
     }
 
