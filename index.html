@@ -1694,6 +1694,9 @@
     }
 
     function renderComments() {
+      
+      console.log('renderComments called, hideMyComments:', document.getElementById('hideMyComments')?.checked);
+      
       updateFilterSummary();
       const list = getFilteredComments();
 
