@@ -876,6 +876,12 @@
                 <input id="regularOnly" type="checkbox" onchange="renderComments()" />
                 <span>⭐ 常連のみ</span>
               </label>
+
+              <label class="checkbox-pill" title="自分が投稿したコメントを一覧から隠します">
+                <input id="hideMyComments" type="checkbox" checked onchange="renderComments()" />
+                <span>自分の分を隠す</span>
+              </label>
+              
             </div>
           </div>
         </div>
@@ -1584,6 +1590,38 @@
       );
     }
 
+    function isCommentByMe(comment) {
+      const myId = state.channel?.channelId || '';
+      const myTitle = state.channel?.title || '';
+      return Boolean(
+        (myId && comment.authorChannelId && comment.authorChannelId === myId) ||
+        (myTitle && comment.authorDisplayName && comment.authorDisplayName === myTitle)
+      );
+    }
+
+    function getFilteredComments() {
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      const categoryFilter = document.getElementById('categoryFilter').value;
+      const filterVideoId = sourceFilter === 'post' ? '' : document.getElementById('videoFilter').value;
+      const unrepliedOnly = document.getElementById('unrepliedOnly').checked;
+      const regularOnly = document.getElementById('regularOnly').checked;
+      const hideMyComments = document.getElementById('hideMyComments')?.checked ?? true;
+
+      return state.comments.filter(c => {
+        if (hideMyComments && isCommentByMe(c)) return false;
+        if (sourceFilter === 'post' && c.sourceType !== 'post') return false;
+        if (sourceFilter === 'video' && (c.sourceType !== 'video' || c.videoFormat === 'short')) return false;
+        if (sourceFilter === 'short' && (c.sourceType !== 'video' || c.videoFormat !== 'short')) return false;
+        if (filterVideoId && (c.sourceType !== 'video' || c.targetId !== filterVideoId)) return false;
+        if (unrepliedOnly && isCommentRepliedByMe(c)) return false;
+        if (regularOnly && !c.isRegular) return false;
+        const rs = ensureReplyState(c.topCommentId);
+        if (categoryFilter && rs.category !== categoryFilter) return false;
+        return true;
+      });
+    }
+
+    
     function getCommentTargetUrl(comment) {
       if (comment.sourceType === 'post') {
         const chId = state.channel?.channelId || comment.targetId || 'UC2f72VPKyQOp4gG_PDL87YA';
