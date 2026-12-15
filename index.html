@@ -2527,6 +2527,68 @@ function formatSlideMultiline(str) {
 
 
 
+function syncShortsSlideEditor(slide, total) {
+      const tagEl = document.getElementById('editSlideTag');
+      const titleEl = document.getElementById('editSlideTitle');
+      const scaleEl = document.getElementById('editTitleScale');
+      const scaleLabel = document.getElementById('editTitleScaleLabel');
+      const footerEl = document.getElementById('editSlideFooterLeft');
+      const delBtn = document.getElementById('btnDeleteSlide');
+      const extraBox = document.getElementById('editSlideExtraFields');
+
+      if (tagEl && document.activeElement !== tagEl) tagEl.value = slide.tag || '';
+      if (titleEl && document.activeElement !== titleEl) titleEl.value = slide.title || '';
+      const scale = slide.titleScale || 100;
+      if (scaleEl && document.activeElement !== scaleEl) scaleEl.value = scale;
+      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
+      if (footerEl && document.activeElement !== footerEl) footerEl.value = slide.footerLeft || '';
+
+      if (delBtn) {
+        delBtn.disabled = total <= 1;
+        delBtn.style.opacity = total <= 1 ? '0.4' : '1';
+      }
+
+      if (!extraBox) return;
+      if (slide.type === 'cover' || slide.type === 'point') {
+        if (extraBox.dataset.renderedType !== slide.type + '_' + state.slideIndex) {
+          extraBox.dataset.renderedType = slide.type + '_' + state.slideIndex;
+          extraBox.innerHTML = `
+            ${slide.type === 'cover' ? `
+              <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">サブテキスト（投票数など）</label>
+              <input type="text" id="editSlideSub" oninput="updateCurrentSlideField()"
+                style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; margin-bottom:8px;" />
+            ` : ''}
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">中央の赤字メイン見出し</label>
+            <input type="text" id="editSlideHeadline" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; margin-bottom:8px;" />
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">中央の説明文（Enterで改行OK）</label>
+            <textarea id="editSlideBody" rows="2" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; resize:vertical; margin-bottom:8px;"></textarea>
+          `;
+        }
+        const subEl = document.getElementById('editSlideSub');
+        const headEl = document.getElementById('editSlideHeadline');
+        const bodyEl = document.getElementById('editSlideBody');
+        if (subEl && document.activeElement !== subEl) subEl.value = slide.sub || '';
+        if (headEl && document.activeElement !== headEl) headEl.value = slide.headline || '';
+        if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = slide.body || '';
+      } else if (slide.type === 'quote') {
+        if (extraBox.dataset.renderedType !== 'quote_' + state.slideIndex) {
+          extraBox.dataset.renderedType = 'quote_' + state.slideIndex;
+          extraBox.innerHTML = `
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">引用・コメント本文（Enterで改行OK）</label>
+            <textarea id="editSlideBody" rows="3" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; resize:vertical; margin-bottom:8px;"></textarea>
+          `;
+        }
+        const bodyEl = document.getElementById('editSlideBody');
+        if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = slide.body || '';
+      } else {
+        extraBox.dataset.renderedType = 'ranking_' + state.slideIndex;
+        extraBox.innerHTML = '';
+      }
+    }
+
     function updateCurrentSlideField() {
       const slides = ensureShortsSlides();
       const slide = slides[state.slideIndex];
@@ -2549,6 +2611,88 @@ function formatSlideMultiline(str) {
       if (bodyEl) slide.body = bodyEl.value;
 
       renderShortsSlide();
+    }
+
+    function renderShortsSlide() {
+      const slides = ensureShortsSlides();
+      if (state.slideIndex >= slides.length) state.slideIndex = 0;
+      const slide = slides[state.slideIndex];
+      const total = slides.length;
+
+      syncShortsSlideEditor(slide, total);
+
+      const stepLabel = document.getElementById('slideStepLabel');
+      if (stepLabel) {
+        stepLabel.textContent = `スライド ${state.slideIndex + 1} / ${total}（${slide.stepName || 'カスタム'}）`;
+      }
+
+      const box = document.getElementById('shortsSlide916');
+      if (!box) return;
+
+      const scale = (slide.titleScale || 100) / 100;
+      const titleHtml = formatSlideMultiline(slide.title);
+      const pageNumLabel = state.slideIndex === 0 ? '9:16 MATERIAL' : `${state.slideIndex + 1} / ${total}`;
+
+      if (slide.type === 'cover' || slide.type === 'point') {
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">${escapeHtml(slide.tag || '')}</div>
+            <div class="slide-title" style="font-size: calc(1.25rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
+            ${slide.sub ? `<div class="slide-sub">${escapeHtml(slide.sub)}</div>` : ''}
+          </div>
+          <div style="text-align:center; padding: 16px 0;">
+            <div style="font-size: 2.2rem; font-weight: 900; color: #ef4444; letter-spacing: 0.04em;">${escapeHtml(slide.headline || '')}</div>
+            <div style="font-size: 0.88rem; color: #e2e8f0; margin-top: 8px; line-height: 1.5;">${formatSlideMultiline(slide.body || '')}</div>
+          </div>
+          <div class="slide-footer">
+            <span>${escapeHtml(slide.footerLeft || '鹿Syouチャンネル')}</span>
+            <span>${pageNumLabel}</span>
+          </div>
+        `;
+      } else if (slide.type === 'ranking') {
+        const rowsHtml = (slide.rankings || []).slice(0, 5).map((r, idx) => {
+          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
+          return `
+            <div class="rank-row">
+              <div class="rank-row-head">
+                <span>${idx + 1}. ${escapeHtml(r.label)}</span>
+                <span>${escapeHtml(r.votesLabel || pct + '%')}</span>
+              </div>
+              <div class="rank-bar-bg">
+                <div class="rank-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">${escapeHtml(slide.tag || 'RANKING')}</div>
+            <div class="slide-title" style="font-size: calc(1.05rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
+          </div>
+          <div style="margin: 10px 0;">
+            ${rowsHtml}
+          </div>
+          <div class="slide-footer">
+            <span>${escapeHtml(slide.footerLeft || '')}</span>
+            <span>${pageNumLabel}</span>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div>
+            <div class="slide-top-tag">${escapeHtml(slide.tag || 'SUPPORTER VOICE')}</div>
+            <div class="slide-title" style="font-size: calc(1.05rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
+          </div>
+          <div class="slide-quote-box" style="line-height: 1.55;">
+            「${formatSlideMultiline(slide.body || '')}」
+          </div>
+          <div class="slide-footer">
+            <span>${escapeHtml(slide.footerLeft || '鹿Syouチャンネル')}</span>
+            <span>${pageNumLabel}</span>
+          </div>
+        `;
+      }
     }
 
 function formatSlideMultiline(str) {
