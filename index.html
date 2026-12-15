@@ -2695,79 +2695,7 @@ function syncShortsSlideEditor(slide, total) {
       }
     }
 
-function formatSlideMultiline(str) {
-      return escapeHtml(str || '').replace(/\r?\n/g, '<br>');
-    }
 
- 
-
-
-    function downloadSlidePng() {
-      const sd = state.shortsData;
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-      grad.addColorStop(0, '#240b12');
-      grad.addColorStop(0.55, '#0d1118');
-      grad.addColorStop(1, '#151d2e');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(24, 24, 1032, 1872);
-
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(84, 130, 320, 56);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('鹿Syouチャンネル', 104, 168);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px sans-serif';
-      ctx.fillText((sd.pollTitle || '投票結果').slice(0, 18), 84, 270);
-
-      ctx.fillStyle = '#fca5a5';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(sd.totalVotesLabel || '', 84, 330);
-
-      if (state.slideIndex === 0) {
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 110px sans-serif';
-        ctx.fillText('投票結果まとめ', 84, 920);
-      } else if (state.slideIndex === 1) {
-        let y = 460;
-        (sd.rankings || []).slice(0, 5).forEach((r, idx) => {
-          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 36px sans-serif';
-          ctx.fillText(`${idx + 1}. ${r.label} (${r.votesLabel || pct + '%'})`, 84, y);
-          ctx.fillStyle = 'rgba(255,255,255,0.14)';
-          ctx.fillRect(84, y + 20, 912, 36);
-          ctx.fillStyle = '#ef4444';
-          ctx.fillRect(84, y + 20, Math.round(912 * (pct / 100)), 36);
-          y += 170;
-        });
-      } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.fillRect(84, 720, 912, 340);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(84, 720, 16, 340);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 42px sans-serif';
-        ctx.fillText((sd.highlightQuote || '').slice(0, 22), 130, 860);
-        ctx.fillText((sd.highlightQuote || '').slice(22, 44), 130, 920);
-      }
-
-      const link = document.createElement('a');
-      link.download = `kashima_shorts_slide_${state.slideIndex + 1}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('9:16 PNG画像を保存しました！');
-    }
 function drawSlideBackgroundOnly_(canvas, ctx) {
       const w = canvas.width;
       const h = canvas.height;
