@@ -2699,24 +2699,7 @@ function formatSlideMultiline(str) {
       return escapeHtml(str || '').replace(/\r?\n/g, '<br>');
     }
 
-    function syncShortsSlideEditor() {
-      const sd = state.shortsData || {};
-      const titleEl = document.getElementById('editPollTitle');
-      const subEl = document.getElementById('editTotalVotesLabel');
-      const quoteEl = document.getElementById('editHighlightQuote');
-      const scaleEl = document.getElementById('editTitleScale');
-      const scaleLabel = document.getElementById('editTitleScaleLabel');
-
-      if (titleEl && document.activeElement !== titleEl) titleEl.value = sd.pollTitle || '';
-      if (subEl && document.activeElement !== subEl) subEl.value = sd.totalVotesLabel || '';
-      if (quoteEl && document.activeElement !== quoteEl) quoteEl.value = sd.highlightQuote || '';
-      const scale = sd.titleScale || 100;
-      if (scaleEl && document.activeElement !== scaleEl) scaleEl.value = scale;
-      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
-    }
-
-
-
+ 
 
 
     function downloadSlidePng() {
