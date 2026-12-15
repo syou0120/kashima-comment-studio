@@ -1280,6 +1280,62 @@
           </div>
 
           <div id="shortsSlide916" class="slide-916"></div>
+            <div id="shortsSlideEditor" style="margin-top: 12px; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px;">
+  <div style="font-size: 0.85rem; font-weight: 700; color: #f8fafc; margin-bottom: 8px;">✏️ スライド表示カスタマイズ（Enterで改行可）</div>
+
+  <label style="display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">タイトル（全スライド共通・改行OK）</label>
+  <textarea id="editPollTitle" rows="2" oninput="updateShortsSlideCustom()"
+    style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.85rem; resize:vertical;"></textarea>
+
+  <div style="display:flex; align-items:center; gap:8px; margin:8px 0;">
+    <label style="font-size:0.78rem; color:#94a3b8; white-space:nowrap;">タイトル文字サイズ:</label>
+    <input type="range" id="editTitleScale" min="70" max="130" value="100" oninput="updateShortsSlideCustom()" style="flex:1;" />
+    <span id="editTitleScaleLabel" style="font-size:0.78rem; color:#e2e8f0; width:38px; text-align:right;">100%</span>
+  </div>
+
+  <label style="display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">サブタイトル / 集計ラベル</label>
+  <input type="text" id="editTotalVotesLabel" oninput="updateShortsSlideCustom()"
+    style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.85rem; margin-bottom:8px;" />
+
+  <label style="display:block; font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">3枚目：サポーターの声（改行OK）</label>
+  <textarea id="editHighlightQuote" rows="2" oninput="updateShortsSlideCustom()"
+    style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.85rem; resize:vertical;"></textarea>
+</div>
+            <div id="shortsSlideEditor" style="margin-top: 12px; padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+    <span style="font-size: 0.85rem; font-weight: 700; color: #f8fafc;">✏️ スライド編集＆ページ追加</span>
+    <div style="display:flex; gap:6px;">
+      <button type="button" onclick="addShortsSlide('quote')"
+        style="padding:4px 8px; font-size:0.75rem; border-radius:6px; border:1px solid #ef4444; background:#7f1d1d; color:#fff; cursor:pointer;">＋ 声/自由枠を追加</button>
+      <button type="button" onclick="addShortsSlide('point')"
+        style="padding:4px 8px; font-size:0.75rem; border-radius:6px; border:1px solid #3b82f6; background:#1e3a8a; color:#fff; cursor:pointer;">＋ 見出し強調を追加</button>
+      <button type="button" id="btnDeleteSlide" onclick="deleteCurrentShortsSlide()"
+        style="padding:4px 8px; font-size:0.75rem; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#cbd5e1; cursor:pointer;">🗑 削除</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+    <div>
+      <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">上部タグ（英語など）</label>
+      <input type="text" id="editSlideTag" oninput="updateCurrentSlideField()"
+        style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem;" />
+    </div>
+    <div>
+      <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">タイトル文字サイズ: <span id="editTitleScaleLabel">100%</span></label>
+      <input type="range" id="editTitleScale" min="70" max="130" value="100" oninput="updateCurrentSlideField()" style="width:100%; margin-top:4px;" />
+    </div>
+  </div>
+
+  <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">タイトル（Enterで自由に改行OK）</label>
+  <textarea id="editSlideTitle" rows="2" oninput="updateCurrentSlideField()"
+    style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.85rem; resize:vertical; margin-bottom:8px;"></textarea>
+
+  <div id="editSlideExtraFields"></div>
+
+  <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">フッター左テキスト</label>
+  <input type="text" id="editSlideFooterLeft" oninput="updateCurrentSlideField()"
+    style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem;" />
+</div>
           <div class="note-hint" style="text-align:center;">
             ※ 画面録画・スクショ・PNG保存でShorts素材として活用できます。
           </div>
@@ -2363,34 +2419,257 @@
       }
     }
 
+function formatSlideMultiline(str) {
+      return escapeHtml(str || '').replace(/\r?\n/g, '<br>');
+    }
+
+    // AI生成結果(sd)から初期3枚を自動構築（再生成時も追従）
+    function ensureShortsSlides() {
+      if (!state.shortsData) state.shortsData = {};
+      const sd = state.shortsData;
+      const sourceSig = JSON.stringify({
+        t: sd.pollTitle || '',
+        v: sd.totalVotesLabel || '',
+        q: sd.highlightQuote || '',
+        r: sd.rankings || []
+      });
+
+      if (!Array.isArray(sd.customSlides) || sd._sourceSig !== sourceSig) {
+        sd._sourceSig = sourceSig;
+        sd.customSlides = [
+          {
+            type: 'cover',
+            stepName: 'タイトル＆集計',
+            tag: 'SHORTS POLL RESULT',
+            title: sd.pollTitle || '',
+            sub: sd.totalVotesLabel || '',
+            headline: '結果発表',
+            body: 'サポーター投票の注目ポイントをピックアップ！',
+            footerLeft: '鹿Syouチャンネル',
+            titleScale: 100
+          },
+          {
+            type: 'ranking',
+            stepName: 'ランキングバー',
+            tag: 'RANKING',
+            title: sd.pollTitle || '',
+            rankings: (sd.rankings || []).map(r => ({ ...r })),
+            footerLeft: sd.totalVotesLabel || '鹿Syouチャンネル',
+            titleScale: 100
+          },
+          {
+            type: 'quote',
+            stepName: 'サポーターの声＆まとめ',
+            tag: 'SUPPORTER VOICE',
+            title: sd.pollTitle || '',
+            body: sd.highlightQuote || '熱いご投票ありがとうございます！',
+            footerLeft: '鹿Syouチャンネル',
+            titleScale: 100
+          }
+        ];
+        state.slideIndex = 0;
+      }
+      return sd.customSlides;
+    }
+
     function prevSlide() {
-      state.slideIndex = (state.slideIndex + 2) % 3;
+      const slides = ensureShortsSlides();
+      const total = slides.length || 1;
+      state.slideIndex = (state.slideIndex - 1 + total) % total;
       renderShortsSlide();
     }
 
     function nextSlide() {
-      state.slideIndex = (state.slideIndex + 1) % 3;
+      const slides = ensureShortsSlides();
+      const total = slides.length || 1;
+      state.slideIndex = (state.slideIndex + 1) % total;
+      renderShortsSlide();
+    }
+
+    function addShortsSlide(kind) {
+      const slides = ensureShortsSlides();
+      const baseTitle = (slides[0] && slides[0].title) || (state.shortsData && state.shortsData.pollTitle) || '';
+      const newSlide = kind === 'point'
+        ? {
+            type: 'point',
+            stepName: '注目ポイント・まとめ',
+            tag: 'KEY POINT',
+            title: baseTitle,
+            headline: '次節への期待！',
+            body: 'コメント欄であなたの意見も教えてください！',
+            footerLeft: '鹿Syouチャンネル',
+            titleScale: 100
+          }
+        : {
+            type: 'quote',
+            stepName: '追加コメント枠',
+            tag: 'SUPPORTER VOICE',
+            title: baseTitle,
+            body: '追加のサポーターコメントや考察をここに入力！',
+            footerLeft: '鹿Syouチャンネル',
+            titleScale: 100
+          };
+
+      slides.push(newSlide);
+      state.slideIndex = slides.length - 1;
+      renderShortsSlide();
+    }
+
+    function deleteCurrentShortsSlide() {
+      const slides = ensureShortsSlides();
+      if (slides.length <= 1) return;
+      slides.splice(state.slideIndex, 1);
+      if (state.slideIndex >= slides.length) {
+        state.slideIndex = slides.length - 1;
+      }
+      renderShortsSlide();
+    }
+
+    function syncShortsSlideEditor(slide, total) {
+      const tagEl = document.getElementById('editSlideTag');
+      const titleEl = document.getElementById('editSlideTitle');
+      const scaleEl = document.getElementById('editTitleScale');
+      const scaleLabel = document.getElementById('editTitleScaleLabel');
+      const footerEl = document.getElementById('editSlideFooterLeft');
+      const delBtn = document.getElementById('btnDeleteSlide');
+      const extraBox = document.getElementById('editSlideExtraFields');
+
+      if (tagEl && document.activeElement !== tagEl) tagEl.value = slide.tag || '';
+      if (titleEl && document.activeElement !== titleEl) titleEl.value = slide.title || '';
+      const scale = slide.titleScale || 100;
+      if (scaleEl && document.activeElement !== scaleEl) scaleEl.value = scale;
+      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
+      if (footerEl && document.activeElement !== footerEl) footerEl.value = slide.footerLeft || '';
+
+      if (delBtn) {
+        delBtn.disabled = total <= 1;
+        delBtn.style.opacity = total <= 1 ? '0.4' : '1';
+      }
+
+      if (!extraBox) return;
+      if (slide.type === 'cover' || slide.type === 'point') {
+        if (extraBox.dataset.renderedType !== slide.type + '_' + state.slideIndex) {
+          extraBox.dataset.renderedType = slide.type + '_' + state.slideIndex;
+          extraBox.innerHTML = `
+            ${slide.type === 'cover' ? `
+              <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">サブテキスト（投票数など）</label>
+              <input type="text" id="editSlideSub" oninput="updateCurrentSlideField()"
+                style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; margin-bottom:8px;" />
+            ` : ''}
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">中央の赤字メイン見出し</label>
+            <input type="text" id="editSlideHeadline" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:5px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; margin-bottom:8px;" />
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">中央の説明文（Enterで改行OK）</label>
+            <textarea id="editSlideBody" rows="2" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; resize:vertical; margin-bottom:8px;"></textarea>
+          `;
+        }
+        const subEl = document.getElementById('editSlideSub');
+        const headEl = document.getElementById('editSlideHeadline');
+        const bodyEl = document.getElementById('editSlideBody');
+        if (subEl && document.activeElement !== subEl) subEl.value = slide.sub || '';
+        if (headEl && document.activeElement !== headEl) headEl.value = slide.headline || '';
+        if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = slide.body || '';
+      } else if (slide.type === 'quote') {
+        if (extraBox.dataset.renderedType !== 'quote_' + state.slideIndex) {
+          extraBox.dataset.renderedType = 'quote_' + state.slideIndex;
+          extraBox.innerHTML = `
+            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:3px;">引用・コメント本文（Enterで改行OK）</label>
+            <textarea id="editSlideBody" rows="3" oninput="updateCurrentSlideField()"
+              style="width:100%; box-sizing:border-box; padding:6px 8px; border-radius:6px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.82rem; resize:vertical; margin-bottom:8px;"></textarea>
+          `;
+        }
+        const bodyEl = document.getElementById('editSlideBody');
+        if (bodyEl && document.activeElement !== bodyEl) bodyEl.value = slide.body || '';
+      } else {
+        extraBox.dataset.renderedType = 'ranking_' + state.slideIndex;
+        extraBox.innerHTML = '';
+      }
+    }
+
+    function updateCurrentSlideField() {
+      const slides = ensureShortsSlides();
+      const slide = slides[state.slideIndex];
+      if (!slide) return;
+
+      const tagEl = document.getElementById('editSlideTag');
+      const titleEl = document.getElementById('editSlideTitle');
+      const scaleEl = document.getElementById('editTitleScale');
+      const footerEl = document.getElementById('editSlideFooterLeft');
+      const subEl = document.getElementById('editSlideSub');
+      const headEl = document.getElementById('editSlideHeadline');
+      const bodyEl = document.getElementById('editSlideBody');
+
+      if (tagEl) slide.tag = tagEl.value;
+      if (titleEl) slide.title = titleEl.value;
+      if (scaleEl) slide.titleScale = Number(scaleEl.value) || 100;
+      if (footerEl) slide.footerLeft = footerEl.value;
+      if (subEl) slide.sub = subEl.value;
+      if (headEl) slide.headline = headEl.value;
+      if (bodyEl) slide.body = bodyEl.value;
+
+      renderShortsSlide();
+    }
+
+function formatSlideMultiline(str) {
+      return escapeHtml(str || '').replace(/\r?\n/g, '<br>');
+    }
+
+    function syncShortsSlideEditor() {
+      const sd = state.shortsData || {};
+      const titleEl = document.getElementById('editPollTitle');
+      const subEl = document.getElementById('editTotalVotesLabel');
+      const quoteEl = document.getElementById('editHighlightQuote');
+      const scaleEl = document.getElementById('editTitleScale');
+      const scaleLabel = document.getElementById('editTitleScaleLabel');
+
+      if (titleEl && document.activeElement !== titleEl) titleEl.value = sd.pollTitle || '';
+      if (subEl && document.activeElement !== subEl) subEl.value = sd.totalVotesLabel || '';
+      if (quoteEl && document.activeElement !== quoteEl) quoteEl.value = sd.highlightQuote || '';
+      const scale = sd.titleScale || 100;
+      if (scaleEl && document.activeElement !== scaleEl) scaleEl.value = scale;
+      if (scaleLabel) scaleLabel.textContent = `${scale}%`;
+    }
+
+    function updateShortsSlideCustom() {
+      if (!state.shortsData) state.shortsData = {};
+      const titleEl = document.getElementById('editPollTitle');
+      const subEl = document.getElementById('editTotalVotesLabel');
+      const quoteEl = document.getElementById('editHighlightQuote');
+      const scaleEl = document.getElementById('editTitleScale');
+
+      if (titleEl) state.shortsData.pollTitle = titleEl.value;
+      if (subEl) state.shortsData.totalVotesLabel = subEl.value;
+      if (quoteEl) state.shortsData.highlightQuote = quoteEl.value;
+      if (scaleEl) state.shortsData.titleScale = Number(scaleEl.value) || 100;
+
       renderShortsSlide();
     }
 
     function renderShortsSlide() {
-      const sd = state.shortsData;
+      const sd = state.shortsData || {};
+      syncShortsSlideEditor();
+
       const stepNames = [
         'スライド 1 / 3（タイトル＆集計）',
         'スライド 2 / 3（ランキングバー）',
         'スライド 3 / 3（サポーターの声＆まとめ）'
       ];
-    const stepLabel = document.getElementById('slideStepLabel');
-if (stepLabel) {
-  stepLabel.textContent = stepNames[state.slideIndex] || stepNames[0];
-}
+      const stepLabel = document.getElementById('slideStepLabel');
+      if (stepLabel) {
+        stepLabel.textContent = stepNames[state.slideIndex] || stepNames[0];
+      }
       const box = document.getElementById('shortsSlide916');
       if (!box) return;
+
+      const scale = (sd.titleScale || 100) / 100;
+      const titleHtml = formatSlideMultiline(sd.pollTitle);
+
       if (state.slideIndex === 0) {
         box.innerHTML = `
           <div>
             <div class="slide-top-tag">SHORTS POLL RESULT</div>
-            <div class="slide-title">${escapeHtml(sd.pollTitle)}</div>
+            <div class="slide-title" style="font-size: calc(1.25rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
             <div class="slide-sub">${escapeHtml(sd.totalVotesLabel)}</div>
           </div>
           <div style="text-align:center; padding: 16px 0;">
@@ -2421,7 +2700,7 @@ if (stepLabel) {
         box.innerHTML = `
           <div>
             <div class="slide-top-tag">RANKING</div>
-            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
+            <div class="slide-title" style="font-size: calc(1.05rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
           </div>
           <div style="margin: 10px 0;">
             ${rowsHtml}
@@ -2435,10 +2714,10 @@ if (stepLabel) {
         box.innerHTML = `
           <div>
             <div class="slide-top-tag">SUPPORTER VOICE</div>
-            <div class="slide-title" style="font-size: 1.05rem;">${escapeHtml(sd.pollTitle)}</div>
+            <div class="slide-title" style="font-size: calc(1.05rem * ${scale}); line-height: 1.35;">${titleHtml}</div>
           </div>
           <div class="slide-quote-box">
-            「${escapeHtml(sd.highlightQuote || '熱いご投票ありがとうございます！')}」
+            「${formatSlideMultiline(sd.highlightQuote || '熱いご投票ありがとうございます！')}」
           </div>
           <div class="slide-footer">
             <span>鹿Syouチャンネル</span>
