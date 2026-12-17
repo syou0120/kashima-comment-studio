@@ -1808,9 +1808,9 @@
           </div>
         ` : '';
 
-        return `
+      return `
           <div class="${itemClass}" id="cbox_${escapeHtml(c.topCommentId)}">
-            <div class="comment-meta">
+            <div class="comment-meta" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               ${badgeHtml}
               ${catBadgeHtml}
               ${regularBadgeHtml}
@@ -1819,16 +1819,17 @@
               <a class="yt-link" href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>
               <span><strong>${escapeHtml(c.authorDisplayName)}</strong></span>
               <span>${escapeHtml(new Date(c.publishedAt).toLocaleString('ja-JP'))}</span>
+              <button type="button" class="danger-btn"
+                style="margin-left:auto; padding:4px 9px; font-size:0.74rem; opacity:0.85;"
+                onclick="banAuthorFromComment('${c.topCommentId}', '${escapeHtml(c.authorDisplayName)}')" ${rs.banning ? 'disabled' : ''}>
+                ${rs.banning ? '処理中...' : '🚫 チャンネルから非表示'}
+              </button>
             </div>
             <div class="comment-body">${escapeHtml(c.textOriginal)}</div>
             ${repliesHtml}
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="button" onclick="generateDraftsForComment('${c.topCommentId}')" ${rs.generating ? 'disabled' : ''}>
                 ${rs.generating ? '⏳ AI生成中...' : '🤖 AI返信案を3パターン生成'}
-              </button>
-              <button type="button" class="danger-btn" style="padding:6px 10px; font-size:0.78rem;"
-                onclick="banAuthorFromComment('${c.topCommentId}', '${escapeHtml(c.authorDisplayName)}')" ${rs.banning ? 'disabled' : ''}>
-                ${rs.banning ? '処理中...' : '🚫 チャンネルから非表示'}
               </button>
             </div>
             <div class="draft-box">
