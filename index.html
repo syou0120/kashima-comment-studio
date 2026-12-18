@@ -2770,38 +2770,121 @@ function drawSlideBackgroundOnly_(canvas, ctx) {
     }
 
 function downloadSlidePng() {
-  // ビューア内の canvas を優先的に探す（IDが分かっている場合はそちらに合わせて調整）
-  const canvas =
-    document.querySelector('.viewer-sticky canvas') ||
-    document.getElementById('slideCanvas') ||
-    document.querySelector('canvas');
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
 
-  if (!canvas) {
-    if (typeof showToast === 'function') {
-      showToast('保存できるスライド画像が見つかりませんでした。', true);
+  // 1. もし既存のCanvas描画関数があればそれを優先
+  if (typeof drawSlideToCanvas_ === 'function') {
+    drawSlideToCanvas_(canvas, ctx);
+  } else {
+    // 2. 背景は既存ヘルパーをそのまま利用
+    if (typeof drawSlideBackgroundOnly_ === 'function') {
+      drawSlideBackgroundOnly_(canvas, ctx);
+    } else {
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    return;
+
+    // 3. プレビューDOMからテキストを取得して重ね描き（フォールバック）
+    const slideEl =
+      document.querySelector('.viewer-sticky .slide-card, .viewer-sticky [class*="slide"], #slidePreview') ||
+      document.querySelector('.viewer-sticky');
+
+    const readText = (selectors) => {
+      if (!slideEl) return '';
+      for (const sel of selectors) {
+        const el = slideEl.querySelector(sel);
+        if (el && el.textContent.trim()) return el.textContent.trim();
+      }
+      return '';
+    };
+
+    const kicker = readText(['.kicker', '.badge', '.slide-tag', '.eyebrow']) || 'SHORTS POLL RESULT';
+    const title = readText(['h1', 'h2', '.slide-title', '.title']);
+    const subtitle = readText(['.subtitle', '.sub-title', '.lead']);
+    const body = readText(['.slide-body', '.body', '.headline', 'p']);
+
+    // 外枠
+    ctx.save();
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(54, 54, 972, 1812);
+
+    // キッカーバッジ
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(110, 150, 420, 68);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(kicker.slice(0, 24), 136, 195);
+
+    // タイトル・サブタイトル
+    let y = 320;
+    if (title) {
+      ctx.font = 'bold 64px sans-serif';
+      y = drawWrappedText_(ctx, title, 110, y, 860, 86);
+      y += 24;
+    }
+    if (subtitle) {
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = 'bold 40px sans-serif';
+      y = drawWrappedText_(ctx, subtitle, 110, y, 860, 58);
+      y += 60;
+    }
+
+    // 中央のメイン文言（DOMから取れなかった場合の保険）
+    const mainText = body || (slideEl ? slideEl.innerText.trim() : '');
+    if (mainText) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 58px sans-serif';
+      drawWrappedText_(ctx, mainText, 110, Math.max(y, 920), 860, 82);
+    }
+
+    // フッター
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '34px sans-serif';
+    ctx.fillText('鹿Syouチャンネル', 110, 1790);
+    ctx.textAlign = 'right';
+    ctx.fillText('9:16 MATERIAL', 970, 1790);
+    ctx.restore();
   }
 
   try {
-    const dataUrl = canvas.toDataURL('image/png');
-    const slideIdx = (typeof currentSlideIndex === 'number') ? currentSlideIndex + 1 : 1;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `shorts_slide_${slideIdx}_${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const idx = (typeof currentSlideIndex === 'number') ? currentSlideIndex + 1 : 1;
+    const link = document.createElement('a');
+    link.download = `kashima_shorts_slide_${idx}_9x16.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('9:16 スライドPNGを保存しました！');
+  } catch (e) {
+    console.error(e);
+    showToast('PNG保存に失敗しました（外部画像のCORS制限などの可能性）。', true);
+  }
+}
 
-    if (typeof showToast === 'function') {
-      showToast('PNGを保存しました。');
+function drawWrappedText_(ctx, text, x, y, maxWidth, lineHeight) {
+  const paragraphs = String(text).split(/\n+/);
+  let cursorY = y;
+
+  for (const para of paragraphs) {
+    let line = '';
+    for (const ch of para) {
+      const testLine = line + ch;
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        ctx.fillText(line, x, cursorY);
+        line = ch;
+        cursorY += lineHeight;
+      } else {
+        line = testLine;
+      }
     }
-  } catch (err) {
-    console.error('PNG保存エラー:', err);
-    if (typeof showToast === 'function') {
-      showToast('PNG保存に失敗しました（外部画像のCORS制限の可能性があります）。', true);
+    if (line) {
+      ctx.fillText(line, x, cursorY);
+      cursorY += lineHeight;
     }
   }
+  return cursorY;
 }
     
     function downloadBackgroundPng() {
