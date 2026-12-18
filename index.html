@@ -2867,19 +2867,38 @@ function downloadSlidePng() {
 
           ry += 140;
         });
-      } else if (slide.type === 'quote') {
-        const boxY = Math.max(y + 60, 620);
-        const boxH = 720;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        roundRect_(ctx, padX, boxY, maxW, boxH, 28);
+} else if (slide.type === 'quote') {
+        const text = `「${String(slide.body || '').replace(/<br\s*\/?>/gi, '\n')}」`;
+        const fontSize = 48;
+        const lineHeight = 72;
+        const padInnerX = 48;
+        const padInnerY = 42;
+        const boxW = maxW;
+
+        ctx.save();
+        ctx.font = `700 ${fontSize}px sans-serif`;
+        const lines = wrapCanvasLines_(ctx, text, boxW - padInnerX * 2 - 16);
+        const boxH = Math.max(220, lines.length * lineHeight + padInnerY * 2);
+        const boxY = Math.max(y + 90, Math.round((canvas.height - boxH) / 2));
+
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.82)';
+        roundRect_(ctx, padX, boxY, boxW, boxH, 24);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
-        ctx.lineWidth = 4;
-        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        roundRect_(ctx, padX, boxY, 12, boxH, 6);
+        ctx.fill();
 
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 46px sans-serif';
-        drawMultilineCanvasText_(ctx, `「${slide.body || ''}」`, padX + 44, boxY + 56, maxW - 88, 70);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        let ty = boxY + padInnerY;
+        for (const line of lines) {
+          ctx.fillText(line, padX + padInnerX + 12, ty);
+          ty += lineHeight;
+        }
+        ctx.restore();
+      
       } else {
         // cover / point
         let cy = Math.max(y + 90, 820);
@@ -2923,6 +2942,31 @@ function downloadSlidePng() {
       }
     }
 
+
+function wrapCanvasLines_(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').replace(/<br\s*\/?>/gi, '\n').split('\n');
+      const lines = [];
+
+      for (const para of paragraphs) {
+        if (!para) {
+          lines.push('');
+          continue;
+        }
+        let line = '';
+        for (const ch of para) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        lines.push(line);
+      }
+      return lines;
+    }
+    
     function drawMultilineCanvasText_(ctx, text, x, y, maxWidth, lineHeight, align = 'left') {
       const normalized = String(text || '').replace(/<br\s*\/?>/gi, '\n');
       const paragraphs = normalized.split('\n');
