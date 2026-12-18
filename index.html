@@ -2769,6 +2769,41 @@ function drawSlideBackgroundOnly_(canvas, ctx) {
       ctx.strokeRect(24, 24, w - 48, h - 48);
     }
 
+function downloadSlidePng() {
+  // ビューア内の canvas を優先的に探す（IDが分かっている場合はそちらに合わせて調整）
+  const canvas =
+    document.querySelector('.viewer-sticky canvas') ||
+    document.getElementById('slideCanvas') ||
+    document.querySelector('canvas');
+
+  if (!canvas) {
+    if (typeof showToast === 'function') {
+      showToast('保存できるスライド画像が見つかりませんでした。', true);
+    }
+    return;
+  }
+
+  try {
+    const dataUrl = canvas.toDataURL('image/png');
+    const slideIdx = (typeof currentSlideIndex === 'number') ? currentSlideIndex + 1 : 1;
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `shorts_slide_${slideIdx}_${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    if (typeof showToast === 'function') {
+      showToast('PNGを保存しました。');
+    }
+  } catch (err) {
+    console.error('PNG保存エラー:', err);
+    if (typeof showToast === 'function') {
+      showToast('PNG保存に失敗しました（外部画像のCORS制限の可能性があります）。', true);
+    }
+  }
+}
+    
     function downloadBackgroundPng() {
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
