@@ -2770,122 +2770,200 @@ function drawSlideBackgroundOnly_(canvas, ctx) {
     }
 
 function downloadSlidePng() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1920;
-  const ctx = canvas.getContext('2d');
+      const slides = typeof ensureShortsSlides === 'function' ? ensureShortsSlides() : [];
+      const idx = (state && typeof state.slideIndex === 'number') ? state.slideIndex : 0;
+      const slide = slides[idx];
 
-  // 1. もし既存のCanvas描画関数があればそれを優先
-  if (typeof drawSlideToCanvas_ === 'function') {
-    drawSlideToCanvas_(canvas, ctx);
-  } else {
-    // 2. 背景は既存ヘルパーをそのまま利用
-    if (typeof drawSlideBackgroundOnly_ === 'function') {
-      drawSlideBackgroundOnly_(canvas, ctx);
-    } else {
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    // 3. プレビューDOMからテキストを取得して重ね描き（フォールバック）
-    const slideEl =
-      document.querySelector('.viewer-sticky .slide-card, .viewer-sticky [class*="slide"], #slidePreview') ||
-      document.querySelector('.viewer-sticky');
-
-    const readText = (selectors) => {
-      if (!slideEl) return '';
-      for (const sel of selectors) {
-        const el = slideEl.querySelector(sel);
-        if (el && el.textContent.trim()) return el.textContent.trim();
+      if (!slide) {
+        showToast('保存できるスライドデータが見つかりませんでした。', true);
+        return;
       }
-      return '';
-    };
 
-    const kicker = readText(['.kicker', '.badge', '.slide-tag', '.eyebrow']) || 'SHORTS POLL RESULT';
-    const title = readText(['h1', 'h2', '.slide-title', '.title']);
-    const subtitle = readText(['.subtitle', '.sub-title', '.lead']);
-    const body = readText(['.slide-body', '.body', '.headline', 'p']);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
 
-    // 外枠
-    ctx.save();
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(54, 54, 972, 1812);
-
-    // キッカーバッジ
-    ctx.fillStyle = '#dc2626';
-    ctx.fillRect(110, 150, 420, 68);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(kicker.slice(0, 24), 136, 195);
-
-    // タイトル・サブタイトル
-    let y = 320;
-    if (title) {
-      ctx.font = 'bold 64px sans-serif';
-      y = drawWrappedText_(ctx, title, 110, y, 860, 86);
-      y += 24;
-    }
-    if (subtitle) {
-      ctx.fillStyle = '#e5e7eb';
-      ctx.font = 'bold 40px sans-serif';
-      y = drawWrappedText_(ctx, subtitle, 110, y, 860, 58);
-      y += 60;
-    }
-
-    // 中央のメイン文言（DOMから取れなかった場合の保険）
-    const mainText = body || (slideEl ? slideEl.innerText.trim() : '');
-    if (mainText) {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px sans-serif';
-      drawWrappedText_(ctx, mainText, 110, Math.max(y, 920), 860, 82);
-    }
-
-    // フッター
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '34px sans-serif';
-    ctx.fillText('鹿Syouチャンネル', 110, 1790);
-    ctx.textAlign = 'right';
-    ctx.fillText('9:16 MATERIAL', 970, 1790);
-    ctx.restore();
-  }
-
-  try {
-    const idx = (typeof currentSlideIndex === 'number') ? currentSlideIndex + 1 : 1;
-    const link = document.createElement('a');
-    link.download = `kashima_shorts_slide_${idx}_9x16.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('9:16 スライドPNGを保存しました！');
-  } catch (e) {
-    console.error(e);
-    showToast('PNG保存に失敗しました（外部画像のCORS制限などの可能性）。', true);
-  }
-}
-
-function drawWrappedText_(ctx, text, x, y, maxWidth, lineHeight) {
-  const paragraphs = String(text).split(/\n+/);
-  let cursorY = y;
-
-  for (const para of paragraphs) {
-    let line = '';
-    for (const ch of para) {
-      const testLine = line + ch;
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        ctx.fillText(line, x, cursorY);
-        line = ch;
-        cursorY += lineHeight;
+      // 1. 背景（既存ヘルパー）
+      if (typeof drawSlideBackgroundOnly_ === 'function') {
+        drawSlideBackgroundOnly_(canvas, ctx);
       } else {
-        line = testLine;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      const padX = 84;
+      const maxW = canvas.width - padX * 2;
+      const scale = (slide.titleScale || 100) / 100;
+      const total = slides.length || 1;
+      const pageNumLabel = idx === 0 ? '9:16 MATERIAL' : `${idx + 1} / ${total}`;
+
+      ctx.save();
+      ctx.textBaseline = 'top';
+
+      // 2. 上部タグ
+      let y = 140;
+      const tagText = String(slide.tag || (slide.type === 'ranking' ? 'RANKING' : slide.type === 'quote' ? 'SUPPORTER VOICE' : '')).trim();
+      if (tagText) {
+        ctx.font = '700 32px sans-serif';
+        const tagW = Math.min(maxW, ctx.measureText(tagText).width + 44);
+        ctx.fillStyle = '#dc2626';
+        roundRect_(ctx, padX, y, tagW, 56, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(tagText, padX + 22, y + 12);
+        y += 84;
+      }
+
+      // 3. タイトル（titleScale 反映）
+      const baseTitleSize = (slide.type === 'cover' || slide.type === 'point') ? 68 : 58;
+      const titleSize = Math.round(baseTitleSize * scale);
+      if (slide.title) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `800 ${titleSize}px sans-serif`;
+        y = drawMultilineCanvasText_(ctx, slide.title, padX, y, maxW, Math.round(titleSize * 1.32));
+        y += 18;
+      }
+
+      // 4. サブテキスト（cover用）
+      if (slide.sub) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 40px sans-serif';
+        y = drawMultilineCanvasText_(ctx, slide.sub, padX, y, maxW, 56);
+        y += 28;
+      }
+
+      // 5. タイプ別メイン描画
+      if (slide.type === 'ranking') {
+        const rows = (slide.rankings || []).slice(0, 5);
+        let ry = Math.max(y + 40, 520);
+
+        rows.forEach((r, i) => {
+          const pct = Math.max(0, Math.min(100, Number(r.percent) || 0));
+          const label = `${i + 1}. ${r.label || ''}`;
+          const votesLabel = r.votesLabel || `${pct}%`;
+
+          ctx.fillStyle = '#f1f5f9';
+          ctx.font = '700 38px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, padX, ry);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(votesLabel, canvas.width - padX, ry);
+          ctx.textAlign = 'left';
+
+          const barY = ry + 54;
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          roundRect_(ctx, padX, barY, maxW, 28, 14);
+          ctx.fill();
+
+          if (pct > 0) {
+            ctx.fillStyle = '#ef4444';
+            roundRect_(ctx, padX, barY, (maxW * pct) / 100, 28, 14);
+            ctx.fill();
+          }
+
+          ry += 140;
+        });
+      } else if (slide.type === 'quote') {
+        const boxY = Math.max(y + 60, 620);
+        const boxH = 720;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        roundRect_(ctx, padX, boxY, maxW, boxH, 28);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 46px sans-serif';
+        drawMultilineCanvasText_(ctx, `「${slide.body || ''}」`, padX + 44, boxY + 56, maxW - 88, 70);
+      } else {
+        // cover / point
+        let cy = Math.max(y + 90, 820);
+        if (slide.headline) {
+          ctx.fillStyle = '#ef4444';
+          ctx.font = '900 108px sans-serif';
+          ctx.textAlign = 'center';
+          cy = drawMultilineCanvasText_(ctx, slide.headline, canvas.width / 2, cy, maxW, 126, 'center');
+          cy += 24;
+        }
+        if (slide.body) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 44px sans-serif';
+          ctx.textAlign = 'center';
+          drawMultilineCanvasText_(ctx, slide.body, canvas.width / 2, cy, maxW, 66, 'center');
+        }
+        ctx.textAlign = 'left';
+      }
+
+      // 6. フッター
+      const footerY = canvas.height - 150;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 34px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(slide.footerLeft || (slide.type === 'ranking' ? '' : '鹿Syouチャンネル'), padX, footerY);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(pageNumLabel, canvas.width - padX, footerY);
+
+      ctx.restore();
+
+      try {
+        const link = document.createElement('a');
+        link.download = `kashima_shorts_slide_${idx + 1}_9x16.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`スライド ${idx + 1} のPNGを保存しました！`);
+      } catch (e) {
+        console.error(e);
+        showToast('PNG保存に失敗しました（外部画像のCORS制限などの可能性があります）。', true);
       }
     }
-    if (line) {
-      ctx.fillText(line, x, cursorY);
-      cursorY += lineHeight;
+
+    function drawMultilineCanvasText_(ctx, text, x, y, maxWidth, lineHeight, align = 'left') {
+      const normalized = String(text || '').replace(/<br\s*\/?>/gi, '\n');
+      const paragraphs = normalized.split('\n');
+      let cursorY = y;
+
+      for (const para of paragraphs) {
+        if (!para) {
+          cursorY += lineHeight * 0.6;
+          continue;
+        }
+        let line = '';
+        for (const ch of para) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            ctx.textAlign = align;
+            ctx.fillText(line, x, cursorY);
+            line = ch;
+            cursorY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          ctx.textAlign = align;
+          ctx.fillText(line, x, cursorY);
+          cursorY += lineHeight;
+        }
+      }
+      return cursorY;
     }
-  }
-  return cursorY;
-}
+
+    function roundRect_(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
     
     function downloadBackgroundPng() {
       const canvas = document.createElement('canvas');
